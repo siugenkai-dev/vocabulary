@@ -1,0 +1,3123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>英単語テスト＆フラッシュカード｜大学受験</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --primary: #4338ca;
+      --primary-hover: #3730a3;
+      --primary-soft: #eef2ff;
+      --primary-border: #c7d2fe;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --nav-height: 68px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    /* Layout Container */
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: var(--bg);
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(244, 246, 251, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 12px 16px 10px;
+      border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .app-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+
+    .app-title-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .app-main {
+      flex: 1;
+      padding: 14px 16px calc(var(--nav-height) + 28px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .app-main.quiz-active {
+      padding-bottom: 24px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .bottom-nav.hidden {
+      display: none;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      position: relative;
+      transition: color 0.15s ease;
+      padding: 6px 4px;
+    }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke-width: 2;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 22%;
+      right: 22%;
+      height: 3px;
+      border-radius: 0 0 3px 3px;
+      background: var(--primary);
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 6px;
+      right: calc(50% - 22px);
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--amber);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Common Cards & Controls */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 15px;
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+      text-align: center;
+      user-select: none;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(67, 56, 202, 0.22);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--surface-soft);
+    }
+
+    .btn-danger-outline {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1.5px solid var(--danger-border);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1.5px solid var(--amber-border);
+    }
+
+    .btn-amber.active {
+      background: var(--amber);
+      color: #fff;
+      border-color: var(--amber);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    /* Pills & Chips */
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .chip-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .chip-btn {
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      font-weight: 700;
+      font-size: 13.5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn .chip-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .chip-btn.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .chip-btn.selected .chip-sub {
+      color: var(--primary);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .badge-pos {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .badge-tag {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .badge-wrong {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .badge-star {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    /* Audio Button */
+    .audio-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .audio-btn:active {
+      transform: scale(0.92);
+    }
+
+    .audio-btn.speaking {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .audio-btn-sm {
+      width: 34px;
+      height: 34px;
+    }
+
+    /* Form Controls */
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.12);
+    }
+
+    .textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.5;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    /* Home KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-num {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .kpi-num.accent { color: var(--primary); }
+    .kpi-num.amber { color: var(--amber); }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Resume Banner */
+    .resume-card {
+      background: linear-gradient(135deg, #4338ca 0%, #312e81 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(67, 56, 202, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .resume-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .resume-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .resume-meta {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.85);
+      margin-top: 2px;
+    }
+
+    .resume-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-resume-go {
+      flex: 1;
+      background: #ffffff;
+      color: var(--primary);
+      min-height: 44px;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 14.5px;
+    }
+
+    .btn-resume-discard {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    /* Quiz View */
+    .quiz-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .quiz-word-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 20px 22px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+
+    .quiz-word-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      min-height: 24px;
+    }
+
+    .quiz-word-text {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.2;
+      word-break: break-word;
+      margin-bottom: 14px;
+    }
+
+    .quiz-reveal-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .btn-reveal-big {
+      min-height: 82px;
+      font-size: 18px;
+      font-weight: 800;
+      border-radius: 18px;
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(67, 56, 202, 0.26);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .btn-reveal-sub {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.86;
+    }
+
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      min-height: 56px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.14s ease;
+    }
+
+    .choice-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .choice-idx {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .choice-btn.correct {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: #065f46;
+    }
+
+    .choice-btn.correct .choice-idx {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .choice-btn.wrong {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: #991b1b;
+    }
+
+    .choice-btn.wrong .choice-idx {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    .choice-btn.dimmed {
+      opacity: 0.55;
+    }
+
+    /* Feedback Card */
+    .feedback-card {
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeUp 0.18s ease;
+    }
+
+    .feedback-card.is-correct {
+      background: var(--success-soft);
+      border: 1.5px solid var(--success-border);
+    }
+
+    .feedback-card.is-wrong {
+      background: var(--danger-soft);
+      border: 1.5px solid var(--danger-border);
+    }
+
+    .feedback-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .feedback-status {
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .feedback-card.is-correct .feedback-status { color: var(--success); }
+    .feedback-card.is-wrong .feedback-status { color: var(--danger); }
+
+    .feedback-meaning {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .feedback-note {
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: var(--text-sub);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+    }
+
+    /* Flashcard View */
+    .fc-controls-card {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fc-filter-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .fc-stage {
+      position: relative;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .fc-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      min-height: 310px;
+      padding: 18px 20px 22px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .fc-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .fc-card-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px 4px;
+      gap: 12px;
+    }
+
+    .fc-word {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.18;
+      word-break: break-word;
+    }
+
+    .fc-answer-area {
+      width: 100%;
+      margin-top: 8px;
+      padding-top: 14px;
+      border-top: 1.5px dashed var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: fadeUp 0.16s ease;
+    }
+
+    .fc-meaning {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .fc-note {
+      font-size: 13.5px;
+      color: var(--text-sub);
+      background: var(--surface-soft);
+      padding: 10px 12px;
+      border-radius: 10px;
+      text-align: left;
+    }
+
+    .fc-tap-hint {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .fc-nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1fr;
+      gap: 10px;
+    }
+
+    /* Segmented Tabs */
+    .seg-tabs {
+      display: flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .seg-tab {
+      flex: 1;
+      min-height: 38px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      transition: all 0.15s ease;
+      padding: 6px 8px;
+    }
+
+    .seg-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    /* Word List Rows */
+    .word-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .word-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .word-row-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .word-row-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .word-row-en {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .word-row-ja {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .word-row-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .word-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn.star-on {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    .icon-btn.danger {
+      color: var(--danger);
+      border-color: var(--danger-border);
+      background: var(--danger-soft);
+    }
+
+    /* Gemini Copy Box */
+    .gemini-card {
+      background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+      border: 1.5px solid var(--primary-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gemini-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gemini-desc {
+      font-size: 12.5px;
+      color: var(--text-sub);
+    }
+
+    .gemini-preview {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      white-space: pre-wrap;
+      max-height: 200px;
+      overflow-y: auto;
+      color: var(--text-sub);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+    }
+
+    .empty-state-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(3px);
+      z-index: 60;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+      animation: fadeUp 0.16s ease;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      width: calc(100% - 32px);
+      max-width: 460px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      animation: fadeUp 0.18s ease;
+      text-align: center;
+    }
+
+    .toast.success { background: #065f46; }
+    .toast.error { background: #991b1b; }
+
+    /* Switch */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .toggle-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+    }
+
+    .toggle-pill.on {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Result Score Ring */
+    .result-hero {
+      text-align: center;
+      padding: 22px 16px;
+    }
+
+    .result-score {
+      font-size: 44px;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .result-sub {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-top: 6px;
+    }
+
+    .helper-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .row-flex {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .flex-1 { flex: 1; }
+
+    .hidden { display: none !important; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="app-title">
+        <span>VocabMaster</span>
+        <span class="app-title-badge">大学受験</span>
+      </div>
+      <div id="header-right" class="row-flex"></div>
+    </header>
+
+    <main id="app-main" class="app-main"></main>
+
+    <nav id="bottom-nav" class="bottom-nav" aria-label="メインナビゲーション">
+      <button type="button" class="nav-btn active" data-tab="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>クイズ</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="flashcard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h10"/><path d="M7 10h6"/></svg>
+        <span>カード</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="review">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>復習</span>
+        <span id="nav-review-badge" class="nav-badge hidden">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="manage">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>単語管理</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal Backdrop -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modal-panel" class="modal-panel"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. Initial Dataset (2,027 University Exam Words: Stage 1-4)
+      // ==========================================
+      const COMPACT_WORDS = [["follow","～の後に続く、～に従う","動","Stage1 (1-300)"],["consider","～を考慮する","動","Stage1 (1-300)"],["increase","増える、～を増やす","動","Stage1 (1-300)"],["expect","～を予期する","動","Stage1 (1-300)"],["decide","～することを決意する","動","Stage1 (1-300)"],["develop","発達する、～を発達させる","動","Stage1 (1-300)"],["provide","～を供給する、与える","動","Stage1 (1-300)"],["continue","続く、～を続ける","動","Stage1 (1-300)"],["include","～を含む、含める","動","Stage1 (1-300)"],["remain","ままでいる","動","Stage1 (1-300)"],["reach","～に着く、～に達する","動","Stage1 (1-300)"],["allow","～を許可する","動","Stage1 (1-300)"],["force","～を強制する","動","Stage1 (1-300)"],["offer","～を申し出る","動","Stage1 (1-300)"],["realize","～を悟る","動","Stage1 (1-300)"],["suggest","～と提案する、～をほのめかす","動","Stage1 (1-300)"],["require","～を必要とする","動","Stage1 (1-300)"],["worry","心配する","動","Stage1 (1-300)"],["wonder","～かと疑問に思う","動","Stage1 (1-300)"],["cost","～を要する","動","Stage1 (1-300)"],["tend","～する傾向がある、～しがちである","動","Stage1 (1-300)"],["depend","～に依存する、～しだいで決まる","動","Stage1 (1-300)"],["share","～を分け合う、共有する","動","Stage1 (1-300)"],["demand","～を要求する","動","Stage1 (1-300)"],["support","～を支持する","動","Stage1 (1-300)"],["hire","～を雇う","動","Stage1 (1-300)"],["regard","AをBだと思う、みなす","動","Stage1 (1-300)"],["base","AがBに基づいている","動","Stage1 (1-300)"],["improve","～を向上させる","動","Stage1 (1-300)"],["recognize","～を認める","動","Stage1 (1-300)"],["notice","～に気づく","動","Stage1 (1-300)"],["suppose","～だと思う","動","Stage1 (1-300)"],["raise","～を上げる、～を育てる","動","Stage1 (1-300)"],["prefer","～をより好む","動","Stage1 (1-300)"],["cheer","～を励ます","動","Stage1 (1-300)"],["suffer","～を経験する、受ける、苦しむ","動","Stage1 (1-300)"],["describe","～を描写する、～の特徴を説明する","動","Stage1 (1-300)"],["prevent","～をさまたげる","動","Stage1 (1-300)"],["reduce","～を減らす","動","Stage1 (1-300)"],["mistake","～を誤解する、まちがえる","動","Stage1 (1-300)"],["prepare","～の準備をする","動","Stage1 (1-300)"],["encourage","はげます","動","Stage1 (1-300)"],["prove","～だとわかる","動","Stage1 (1-300)"],["treat","～をあつかう","動","Stage1 (1-300)"],["establish","～を設立する、創立する","動","Stage1 (1-300)"],["relate","関係がある","動","Stage1 (1-300)"],["compare","～を比較する、～をたとえる","動","Stage1 (1-300)"],["spread","～を広げる；広がる","動","Stage1 (1-300)"],["refer","～を指示する","動","Stage1 (1-300)"],["supply","～を供給する","動","Stage1 (1-300)"],["gain","～を得る","動","Stage1 (1-300)"],["destroy","～を破壊する","動","Stage1 (1-300)"],["apply","当てはまる、申し込む","動","Stage1 (1-300)"],["seek","～を求める","動","Stage1 (1-300)"],["search","～を捜す","動","Stage1 (1-300)"],["claim","～と主張する","動","Stage1 (1-300)"],["draw","～を引っぱる","動","Stage1 (1-300)"],["refuse","～を断る","動","Stage1 (1-300)"],["respond","～に返答する","動","Stage1 (1-300)"],["mention","～について述べる","動","Stage1 (1-300)"],["judge","～を判断する","動","Stage1 (1-300)"],["approach","～に接近する；～に取り組む；方法","動","Stage1 (1-300)"],["admit","～を認める","動","Stage1 (1-300)"],["reflect","～を反映する、～を反射する","動","Stage1 (1-300)"],["perform","～を行う、～を遂行する","動","Stage1 (1-300)"],["bore","～をうんざりさせる","動","Stage1 (1-300)"],["survive","生き残る","動","Stage1 (1-300)"],["represent","～を表す","動","Stage1 (1-300)"],["argue","～と主張する","動","Stage1 (1-300)"],["grant","～を認める、～を与える","動","Stage1 (1-300)"],["indicate","～を指し示す","動","Stage1 (1-300)"],["belong","所属している","動","Stage1 (1-300)"],["acquire","～を習得する","動","Stage1 (1-300)"],["reply","返事をする","動","Stage1 (1-300)"],["feed","～にエサをやる","動","Stage1 (1-300)"],["escape","逃げる","動","Stage1 (1-300)"],["replace","～に取って代わる、～を取り替える","動","Stage1 (1-300)"],["reveal","～を明らかにする","動","Stage1 (1-300)"],["surround","～を取り囲む","動","Stage1 (1-300)"],["suit","～に合う","動","Stage1 (1-300)"],["estimate","～を推定する","動","Stage1 (1-300)"],["aim","～をねらう","動","Stage1 (1-300)"],["earn","～をもうける、かせぐ","動","Stage1 (1-300)"],["decline","衰退する、低下する、～を辞退する","動","Stage1 (1-300)"],["afford","～をする余裕がある","動","Stage1 (1-300)"],["confuse","～を当惑させる","動","Stage1 (1-300)"],["graduate","～を卒業する","動","Stage1 (1-300)"],["vary","変わる、さまざまである","動","Stage1 (1-300)"],["remove","～を移す、取り去る","動","Stage1 (1-300)"],["insist","～と主張する、言い張る","動","Stage1 (1-300)"],["examine","～を調査する","動","Stage1 (1-300)"],["remind","AにBを思い出させる","動","Stage1 (1-300)"],["contribute","～に貢献する、～の一因となる、AをBに寄付する","動","Stage1 (1-300)"],["warn","～に警告する","動","Stage1 (1-300)"],["connect","～をつなぐ","動","Stage1 (1-300)"],["match","～に匹敵する、～に調和する","動","Stage1 (1-300)"],["focus","焦点を合わせる","動","Stage1 (1-300)"],["reject","～を断る","動","Stage1 (1-300)"],["convince","～を納得させる、確信させる","動","Stage1 (1-300)"],["associate","AをBに関連づける、AからBを連想する","動","Stage1 (1-300)"],["rush","急いで行く","動","Stage1 (1-300)"],["stress","～を強調する","動","Stage1 (1-300)"],["attract","～を引きつける","動","Stage1 (1-300)"],["rely","Aに頼る","動","Stage1 (1-300)"],["regret","～を後悔する","動","Stage1 (1-300)"],["adopt","～を採用する","動","Stage1 (1-300)"],["shake","～を振る","動","Stage1 (1-300)"],["hurt","～を傷つける","動","Stage1 (1-300)"],["operate","作動する、～を操作する、手術する","動","Stage1 (1-300)"],["extend","～を広げる、延長する","動","Stage1 (1-300)"],["blame","～を非難する、～のせいにする","動","Stage1 (1-300)"],["consist","Aで構成されている","動","Stage1 (1-300)"],["persuade","～を説得する","動","Stage1 (1-300)"],["admire","～に感心する","動","Stage1 (1-300)"],["disappoint","～を失望させる","動","Stage1 (1-300)"],["expand","拡大する","動","Stage1 (1-300)"],["preserve","～を保護する","動","Stage1 (1-300)"],["struggle","苦闘する、もがく","動","Stage1 (1-300)"],["arrange","～の手はずを整える、～を配列する","動","Stage1 (1-300)"],["disturb","～を妨げる","動","Stage1 (1-300)"],["employ","～を雇う、～を用いる","動","Stage1 (1-300)"],["engage","Aに従事する、Aを行う","動","Stage1 (1-300)"],["abandon","～を捨てる","動","Stage1 (1-300)"],["display","～を展示する、～を表す","動","Stage1 (1-300)"],["encounter","～に偶然出会う","動","Stage1 (1-300)"],["amuse","～を楽しませる","動","Stage1 (1-300)"],["bother","～に面倒をかける、困らせる","動","Stage1 (1-300)"],["concentrate","集中する","動","Stage1 (1-300)"],["adapt","～を適応させる、適応する","動","Stage1 (1-300)"],["puzzle","～を当惑させる","動","Stage1 (1-300)"],["appeal","Aに訴える、～を引きつける","動","Stage1 (1-300)"],["combine","～を結合させる","動","Stage1 (1-300)"],["delay","～を遅らせる","動","Stage1 (1-300)"],["repair","～を修理する","動","Stage1 (1-300)"],["fascinate","～を夢中にさせる","動","Stage1 (1-300)"],["pardon","～を許す","動","Stage1 (1-300)"],["import","～を輸入する","動","Stage1 (1-300)"],["remark","述べる","動","Stage1 (1-300)"],["reserve","～を予約する、～を取っておく","動","Stage1 (1-300)"],["amaze","～を驚嘆させる","動","Stage1 (1-300)"],["frighten","～をおびえさせる","動","Stage1 (1-300)"],["release","～を解放する、～を発表する","動","Stage1 (1-300)"],["rent","～を賃借りする","動","Stage1 (1-300)"],["recover","Aから回復する","動","Stage1 (1-300)"],["suspect","～ではないかと思う、～を疑う","動","Stage1 (1-300)"],["deliver","～を配達する、渡す、～をする","動","Stage1 (1-300)"],["identify","～の正体をつきとめる、Aと共感する","動","Stage1 (1-300)"],["locate","位置する","動","Stage1 (1-300)"],["manufacture","～を製造する","動","Stage1 (1-300)"],["occupy","～を占める","動","Stage1 (1-300)"],["own","～を所有している","動","Stage1 (1-300)"],["expose","AをBにさらす","動","Stage1 (1-300)"],["translate","～を翻訳する","動","Stage1 (1-300)"],["cure","～を治療する","動","Stage1 (1-300)"],["perceive","～を知覚する","動","Stage1 (1-300)"],["adjust","～に慣れる、調節して合わせる","動","Stage1 (1-300)"],["alarm","～をぎょっとさせる、おびえさせる","動","Stage1 (1-300)"],["assist","～を助ける、～を手伝う","動","Stage1 (1-300)"],["freeze","凍りつく","動","Stage1 (1-300)"],["spoil","～を台無しにする","動","Stage1 (1-300)"],["shift","～を変える","動","Stage1 (1-300)"],["embarrass","～を困惑させる、～に恥ずかしい思いをさせる","動","Stage1 (1-300)"],["approve","賛成する；～を承認する","動","Stage1 (1-300)"],["weigh","～の重さがある、～を比較検討する、よく考える","動","Stage1 (1-300)"],["stretch","～を広げる","動","Stage1 (1-300)"],["participate","Aに参加する","動","Stage1 (1-300)"],["exhibit","～を展示する","動","Stage1 (1-300)"],["owe","AのことはBのおかげだ","動","Stage1 (1-300)"],["celebrate","～を祝う","動","Stage1 (1-300)"],["decorate","～を装飾する","動","Stage1 (1-300)"],["forgive","～を許す","動","Stage1 (1-300)"],["seat","(be seated)座っている","動","Stage1 (1-300)"],["injure","～を傷つける","動","Stage1 (1-300)"],["sew","～を縫う","動","Stage1 (1-300)"],["result","結果","名","Stage1 (1-300)"],["feature","特徴","名","Stage1 (1-300)"],["society","社会、協会、団体","名","Stage1 (1-300)"],["wheel","車輪、ハンドル","名","Stage1 (1-300)"],["value","価値","名","Stage1 (1-300)"],["effect","効果、影響、結果","名","Stage1 (1-300)"],["individual","個人","名","Stage1 (1-300)"],["influence","影響","名","Stage1 (1-300)"],["fee","謝礼、料金","名","Stage1 (1-300)"],["rate","割合、速度","名","Stage1 (1-300)"],["sign","印、兆候","名","Stage1 (1-300)"],["service","公共事業、業務","名","Stage1 (1-300)"],["advance","前進、進歩","名","Stage1 (1-300)"],["laughter","笑い","名","Stage1 (1-300)"],["material","物質","名","Stage1 (1-300)"],["industry","工業","名","Stage1 (1-300)"],["attempt","試み","名","Stage1 (1-300)"],["trade","貿易","名","Stage1 (1-300)"],["progress","進歩、前進","名","Stage1 (1-300)"],["excuse","言い訳","名","Stage1 (1-300)"],["custom","習慣、税関","名","Stage1 (1-300)"],["passage","一節、経過、通行","名","Stage1 (1-300)"],["economy","経済","名","Stage1 (1-300)"],["track","小道、足跡","名","Stage1 (1-300)"],["transportation","交通機関、輸送","名","Stage1 (1-300)"],["official","役人","名","Stage1 (1-300)"],["sight","見ること、光景、視力","名","Stage1 (1-300)"],["taste","味、好み","名","Stage1 (1-300)"],["range","範囲","名","Stage1 (1-300)"],["appointment","約束、予約","名","Stage1 (1-300)"],["patient","患者、忍耐強い","名","Stage1 (1-300)"],["project","計画","名","Stage1 (1-300)"],["favor","好意","名","Stage1 (1-300)"],["appearance","外見、様子、出現","名","Stage1 (1-300)"],["risk","危険","名","Stage1 (1-300)"],["benefit","利益","名","Stage1 (1-300)"],["resident","住民","名","Stage1 (1-300)"],["relative","親族、親戚","名","Stage1 (1-300)"],["region","地域","名","Stage1 (1-300)"],["characteristic","特徴","名","Stage1 (1-300)"],["pain","苦痛","名","Stage1 (1-300)"],["twin","双子の一方、双生児","名","Stage1 (1-300)"],["occasion","場合、機会","名","Stage1 (1-300)"],["principle","原理、原則","名","Stage1 (1-300)"],["department","部門、学科","名","Stage1 (1-300)"],["duty","義務、関税","名","Stage1 (1-300)"],["scene","場面、現場","名","Stage1 (1-300)"],["jam","渋滞","名","Stage1 (1-300)"],["spirit","精神","名","Stage1 (1-300)"],["medium","手段","名","Stage1 (1-300)"],["mass","一般大衆、多くの","名","Stage1 (1-300)"],["audience","聴衆、観客","名","Stage1 (1-300)"],["element","要素、元素","名","Stage1 (1-300)"],["climate","気候","名","Stage1 (1-300)"],["revolution","革命","名","Stage1 (1-300)"],["quarter","4分の1","名","Stage1 (1-300)"],["furniture","家具","名","Stage1 (1-300)"],["brain","脳","名","Stage1 (1-300)"],["atmosphere","大気、雰囲気","名","Stage1 (1-300)"],["property","財産","名","Stage1 (1-300)"],["reward","報酬","名","Stage1 (1-300)"],["security","安全","名","Stage1 (1-300)"],["delight","大喜び","名","Stage1 (1-300)"],["desert","砂漠","名","Stage1 (1-300)"],["background","背景、生い立ち、経歴","名","Stage1 (1-300)"],["trend","傾向","名","Stage1 (1-300)"],["vote","投票","名","Stage1 (1-300)"],["impact","影響、衝撃","名","Stage1 (1-300)"],["institution","機関、制度","名","Stage1 (1-300)"],["interaction","交流","名","Stage1 (1-300)"],["alternative","代わりのもの","名","Stage1 (1-300)"],["harm","害","名","Stage1 (1-300)"],["agency","機関、代理店","名","Stage1 (1-300)"],["capacity","能力","名","Stage1 (1-300)"],["minister","大臣","名","Stage1 (1-300)"],["volunteer","ボランティア","名","Stage1 (1-300)"],["access","利用する権利","名","Stage1 (1-300)"],["quantity","量","名","Stage1 (1-300)"],["branch","枝、支店、支局、部門、分野","名","Stage1 (1-300)"],["common","共通の、普通の","形","Stage1 (1-300)"],["rough","荒い、大雑把な","形","Stage1 (1-300)"],["likely","ありそうな、～する可能性が高い","形","Stage1 (1-300)"],["serious","深刻な","形","Stage1 (1-300)"],["particular","ある特定の、特有の","形","Stage1 (1-300)"],["available","手に入る、利用できる","形","Stage1 (1-300)"],["bilingual","二言語使用の","形","Stage1 (1-300)"],["ready","用意ができた","形","Stage1 (1-300)"],["correct","正しい","形","Stage1 (1-300)"],["familiar","熟知している、くわしい","形","Stage1 (1-300)"],["physical","身体の、肉体の","形","Stage1 (1-300)"],["worth","～の価値がある","形","Stage1 (1-300)"],["involved","～に関係している、参加している","形","Stage1 (1-300)"],["fantastic","すばらしい","形","Stage1 (1-300)"],["private","個人の、私的な","形","Stage1 (1-300)"],["obvious","明白な","形","Stage1 (1-300)"],["native","母国の","形","Stage1 (1-300)"],["complex","複雑な","形","Stage1 (1-300)"],["willing","～する気がある、～してもかまわない","形","Stage1 (1-300)"],["current","最新の","形","Stage1 (1-300)"],["male","男の","形","Stage1 (1-300)"],["proper","適切な","形","Stage1 (1-300)"],["capable","～する能力がある","形","Stage1 (1-300)"],["independent","独立した","形","Stage1 (1-300)"],["positive","積極的な","形","Stage1 (1-300)"],["pleasant","楽しい","形","Stage1 (1-300)"],["significant","重要な","形","Stage1 (1-300)"],["former","前の","形","Stage1 (1-300)"],["chemical","化学的な","形","Stage1 (1-300)"],["upset","動揺している","形","Stage1 (1-300)"],["previous","前の","形","Stage1 (1-300)"],["calm","冷静な","形","Stage1 (1-300)"],["specific","特定の","形","Stage1 (1-300)"],["conscious","意識している","形","Stage1 (1-300)"],["superior","よりすぐれている","形","Stage1 (1-300)"],["efficient","効率がいい","形","Stage1 (1-300)"],["fundamental","基本的な","形","Stage1 (1-300)"],["narrow","狭い","形","Stage1 (1-300)"],["reasonable","理にかなった","形","Stage1 (1-300)"],["nervous","神経質な、不安な","形","Stage1 (1-300)"],["alike","似ている","形","Stage1 (1-300)"],["domestic","家庭の、国内の","形","Stage1 (1-300)"],["negative","否定の","形","Stage1 (1-300)"],["moral","道徳的な","形","Stage1 (1-300)"],["eager","熱望している","形","Stage1 (1-300)"],["remarkable","すばらしい","形","Stage1 (1-300)"],["evil","悪い","形","Stage1 (1-300)"],["awake","目を覚まして","形","Stage1 (301-600)"],["aged","年老いた","形","Stage1 (301-600)"],["anxious","心配して、切望して","形","Stage1 (301-600)"],["tough","たくましい、骨の折れる","形","Stage1 (301-600)"],["nuclear","核の、原子力の","形","Stage1 (301-600)"],["legal","合法の、法律の","形","Stage1 (301-600)"],["curious","好奇心の強い","形","Stage1 (301-600)"],["civil","一般市民の","形","Stage1 (301-600)"],["recent","最近の","形","Stage1 (301-600)"],["senior","上級の、先輩の","形","Stage1 (301-600)"],["afterward","その後","副","Stage1 (301-600)"],["nearly","ほとんど","副","Stage1 (301-600)"],["therefore","それゆえに","副","Stage1 (301-600)"],["exactly","正確に","副","Stage1 (301-600)"],["possibly","ひょっとすると、どうしてもVできない","副","Stage1 (301-600)"],["contrary","反対に","副","Stage1 (301-600)"],["occasionally","時々","副","Stage1 (301-600)"],["somehow","どういうわけか、なぜか","副","Stage1 (301-600)"],["seldom","めったに～ない","副","Stage1 (301-600)"],["thus","それゆえ、そのように","副","Stage1 (301-600)"],["throughout","いたる所に","前","Stage1 (301-600)"],["unlike","～と違って","前","Stage1 (301-600)"],["besides","～に加えて","前","Stage1 (301-600)"],["beyond","～の向こうに；～できる範囲をこえて","前","Stage1 (301-600)"],["within","～以内で","前","Stage1 (301-600)"],["nor","～もない","接","Stage1 (301-600)"],["unless","～しない限り","接","Stage1 (301-600)"],["except","～を除いて","前","Stage1 (301-600)"],["ought","～すべきである","助","Stage1 (301-600)"],["in spite of","～にもかかわらず","前","Stage1 (301-600)"],["whether","～かどうか、～であろうとなかろうと","接","Stage1 (301-600)"],["explain","～を説明する","動","Stage1 (301-600)"],["accept","～を受け入れる","動","Stage1 (301-600)"],["produce","～を生産する","動","Stage1 (301-600)"],["exist","存在する","動","Stage1 (301-600)"],["express","～を表現する","動","Stage1 (301-600)"],["add","～を加える","動","Stage1 (301-600)"],["avoid","～を避ける","動","Stage1 (301-600)"],["marry","～と結婚する","動","Stage1 (301-600)"],["protect","～を守る","動","Stage1 (301-600)"],["affect","～に影響する","動","Stage1 (301-600)"],["determine","～を決定する","動","Stage1 (301-600)"],["solve","～を解決する","動","Stage1 (301-600)"],["contain","～を含んでいる","動","Stage1 (301-600)"],["discuss","～を議論する","動","Stage1 (301-600)"],["ignore","～を無視する","動","Stage1 (301-600)"],["guess","～を推測する","動","Stage1 (301-600)"],["exchange","交換する","動","Stage1 (301-600)"],["satisfy","～を満たす","動","Stage1 (301-600)"],["complain","苦情を言う","動","Stage1 (301-600)"],["achieve","～を達成する","動","Stage1 (301-600)"],["enable","～を可能にする","動","Stage1 (301-600)"],["intend","つもりだ","動","Stage1 (301-600)"],["obtain","～を得る","動","Stage1 (301-600)"],["divide","分割する","動","Stage1 (301-600)"],["annoy","～をいらいらさせる","動","Stage1 (301-600)"],["differ","異なる","動","Stage1 (301-600)"],["educate","～を教育する","動","Stage1 (301-600)"],["borrow","～を借りる","動","Stage1 (301-600)"],["invent","～を発明する","動","Stage1 (301-600)"],["promote","～を促進する","動","Stage1 (301-600)"],["advise","～に忠告する","動","Stage1 (301-600)"],["retire","辞める","動","Stage1 (301-600)"],["permit","～を許す","動","Stage1 (301-600)"],["recommend","～を勧める","動","Stage1 (301-600)"],["apologize","謝る","動","Stage1 (301-600)"],["inform","～に知らせる","動","Stage1 (301-600)"],["oppose","～に反対する","動","Stage1 (301-600)"],["trust","～を信用する","動","Stage1 (301-600)"],["select","～を選ぶ","動","Stage1 (301-600)"],["praise","～をほめる","動","Stage1 (301-600)"],["handle","～に対処する","動","Stage1 (301-600)"],["propose","～を提案する","動","Stage1 (301-600)"],["breathe","～を呼吸する","動","Stage1 (301-600)"],["criticize","～を非難する","動","Stage1 (301-600)"],["overcome","～に打ち勝つ","動","Stage1 (301-600)"],["possess","～を持っている","動","Stage1 (301-600)"],["predict","～を予言する","動","Stage1 (301-600)"],["publish","～を出版する","動","Stage1 (301-600)"],["floating","浮かぶ","動","Stage1 (301-600)"],["recall","～を思い出す","動","Stage1 (301-600)"],["explore","～を探検する","動","Stage1 (301-600)"],["pretend","ふりをする","動","Stage1 (301-600)"],["absorb","～を吸収する","動","Stage1 (301-600)"],["resemble","～に似ている","動","Stage1 (301-600)"],["tear","～を引き裂く","動","Stage1 (301-600)"],["consume","～を消費する","動","Stage1 (301-600)"],["compete","競争する","動","Stage1 (301-600)"],["quit","～をやめる","動","Stage1 (301-600)"],["announce","～を発表する","動","Stage1 (301-600)"],["react","反応する","動","Stage1 (301-600)"],["wander","歩き回る","動","Stage1 (301-600)"],["text","メールを送る","動","Stage1 (301-600)"],["generate","～を生み出す","動","Stage1 (301-600)"],["score","～を取る","動","Stage1 (301-600)"],["government","政府","名","Stage1 (301-600)"],["knowledge","知識","名","Stage1 (301-600)"],["nation","国","名","Stage1 (301-600)"],["effort","努力","名","Stage1 (301-600)"],["period","時代","名","Stage1 (301-600)"],["population","人口","名","Stage1 (301-600)"],["purpose","目的","名","Stage1 (301-600)"],["behavior","行動","名","Stage1 (301-600)"],["lack","不足","名","Stage1 (301-600)"],["skill","技術","名","Stage1 (301-600)"],["quality","質","名","Stage1 (301-600)"],["environment","環境","名","Stage1 (301-600)"],["role","役割","名","Stage1 (301-600)"],["attitude","態度","名","Stage1 (301-600)"],["author","筆者","名","Stage1 (301-600)"],["research","研究","名","Stage1 (301-600)"],["opportunity","機会","名","Stage1 (301-600)"],["source","源","名","Stage1 (301-600)"],["carbon","炭素","名","Stage1 (301-600)"],["shape","形","名","Stage1 (301-600)"],["advantage","利点","名","Stage1 (301-600)"],["method","方法","名","Stage1 (301-600)"],["habit","習慣","名","Stage1 (301-600)"],["detail","細部","名","Stage1 (301-600)"],["distance","距離","名","Stage1 (301-600)"],["crowd","群衆","名","Stage1 (301-600)"],["instance","例","名","Stage1 (301-600)"],["desire","願望","名","Stage1 (301-600)"],["standard","水準","名","Stage1 (301-600)"],["task","仕事","名","Stage1 (301-600)"],["generation","世代","名","Stage1 (301-600)"],["responsibility","責任","名","Stage1 (301-600)"],["experiment","実験","名","Stage1 (301-600)"],["athlete","運動選手","名","Stage1 (301-600)"],["decade","10年","名","Stage1 (301-600)"],["loss","損失","名","Stage1 (301-600)"],["fever","熱","名","Stage1 (301-600)"],["theory","理論","名","Stage1 (301-600)"],["statement","記述","名","Stage1 (301-600)"],["professor","教授","名","Stage1 (301-600)"],["function","機能","名","Stage1 (301-600)"],["surface","表面","名","Stage1 (301-600)"],["envelope","封筒","名","Stage1 (301-600)"],["organization","組織","名","Stage1 (301-600)"],["policy","政策","名","Stage1 (301-600)"],["resource","資源","名","Stage1 (301-600)"],["contrast","対比","名","Stage1 (301-600)"],["flood","洪水","名","Stage1 (301-600)"],["mate","連れ合い","名","Stage1 (301-600)"],["goods","商品","名","Stage1 (301-600)"],["creature","動物","名","Stage1 (301-600)"],["structure","構造","名","Stage1 (301-600)"],["tradition","伝統","名","Stage1 (301-600)"],["weight","体重","名","Stage1 (301-600)"],["charity","慈善","名","Stage1 (301-600)"],["citizen","市民","名","Stage1 (301-600)"],["impression","印象","名","Stage1 (301-600)"],["cartoon","マンガ","名","Stage1 (301-600)"],["career","経歴","名","Stage1 (301-600)"],["site","用地","名","Stage1 (301-600)"],["passenger","乗客","名","Stage1 (301-600)"],["violence","暴力","名","Stage1 (301-600)"],["income","所得","名","Stage1 (301-600)"],["temperature","気温","名","Stage1 (301-600)"],["majority","大多数","名","Stage1 (301-600)"],["origin","起源","名","Stage1 (301-600)"],["literature","文学","名","Stage1 (301-600)"],["equipment","設備","名","Stage1 (301-600)"],["stranger","見知らぬ人","名","Stage1 (301-600)"],["strength","強さ","名","Stage1 (301-600)"],["planet","惑星","名","Stage1 (301-600)"],["fiction","小説","名","Stage1 (301-600)"],["religion","宗教","名","Stage1 (301-600)"],["pollution","汚染","名","Stage1 (301-600)"],["wealth","富","名","Stage1 (301-600)"],["document","文書","名","Stage1 (301-600)"],["profit","もうけ","名","Stage1 (301-600)"],["technique","技術","名","Stage1 (301-600)"],["emotion","感情","名","Stage1 (301-600)"],["phenomenon","現象","名","Stage1 (301-600)"],["horror","恐怖","名","Stage1 (301-600)"],["ladder","はしご","名","Stage1 (301-600)"],["billion","十億","名","Stage1 (301-600)"],["status","地位","名","Stage1 (301-600)"],["youth","若者","名","Stage1 (301-600)"],["confidence","自信","名","Stage1 (301-600)"],["edge","周辺","名","Stage1 (301-600)"],["household","家庭","名","Stage1 (301-600)"],["scholar","学者","名","Stage1 (301-600)"],["survey","調査","名","Stage1 (301-600)"],["vocabulary","語彙","名","Stage1 (301-600)"],["enemy","敵","名","Stage1 (301-600)"],["construction","建設","名","Stage1 (301-600)"],["lecture","講義","名","Stage1 (301-600)"],["instruction","指示","名","Stage1 (301-600)"],["crisis","危機","名","Stage1 (301-600)"],["instrument","器具","名","Stage1 (301-600)"],["crop","作物","名","Stage1 (301-600)"],["weapon","兵器","名","Stage1 (301-600)"],["device","装置","名","Stage1 (301-600)"],["path","道","名","Stage1 (301-600)"],["earthquake","地震","名","Stage1 (301-600)"],["stream","小川","名","Stage1 (301-600)"],["notion","概念","名","Stage1 (301-600)"],["yard","庭","名","Stage1 (301-600)"],["victim","犠牲者","名","Stage1 (301-600)"],["fuel","燃料","名","Stage1 (301-600)"],["ancestor","祖先","名","Stage1 (301-600)"],["soil","土壌","名","Stage1 (301-600)"],["debate","討論","名","Stage1 (301-600)"],["crime","犯罪","名","Stage1 (301-600)"],["colleague","同僚","名","Stage1 (301-600)"],["shelf","棚","名","Stage1 (301-600)"],["analysis","分析","名","Stage1 (301-600)"],["universe","宇宙","名","Stage1 (301-600)"],["electricity","電気","名","Stage1 (301-600)"],["insect","昆虫","名","Stage1 (301-600)"],["web","巣","名","Stage1 (301-600)"],["storm","嵐","名","Stage1 (301-600)"],["plenty","十分な","名","Stage1 (301-600)"],["agriculture","農業","名","Stage1 (301-600)"],["gene","遺伝子","名","Stage1 (301-600)"],["evidence","証拠","名","Stage1 (301-600)"],["consequence","結果","名","Stage1 (301-600)"],["infant","幼児","名","Stage1 (301-600)"],["leisure","暇","名","Stage1 (301-600)"],["cell","細胞","名","Stage1 (301-600)"],["talent","才能","名","Stage1 (301-600)"],["advertising","広告","名","Stage1 (301-600)"],["extent","程度","名","Stage1 (301-600)"],["garbage","ごみ","名","Stage1 (301-600)"],["general","一般","形","Stage1 (301-600)"],["various","さまざまな","形","Stage1 (301-600)"],["similar","似ている","形","Stage1 (301-600)"],["complete","完全な","形","Stage1 (301-600)"],["sharp","急激な","形","Stage1 (301-600)"],["expensive","高価な","形","Stage1 (301-600)"],["political","政治的な","形","Stage1 (301-600)"],["aware","気づいている","形","Stage1 (301-600)"],["ancient","古代の","形","Stage1 (301-600)"],["medical","医学の","形","Stage1 (301-600)"],["essential","不可欠だ","形","Stage1 (301-600)"],["huge","巨大な","形","Stage1 (301-600)"],["terrible","ひどい","形","Stage1 (301-600)"],["practical","実用的な","形","Stage1 (301-600)"],["entire","全","形","Stage1 (301-600)"],["favorite","いちばん好きな","形","Stage1 (301-600)"],["comfortable","快適な","形","Stage1 (301-600)"],["minor","小さい","形","Stage1 (301-600)"],["typical","典型的な","形","Stage1 (301-600)"],["ideal","理想的な","形","Stage1 (301-600)"],["principal","主要な","形","Stage1 (301-600)"],["appropriate","適切な","形","Stage1 (301-600)"],["empty","からの","形","Stage1 (301-600)"],["rapid","急速な","形","Stage1 (301-600)"],["mental","精神の","形","Stage1 (301-600)"],["excellent","すばらしい","形","Stage1 (301-600)"],["convenient","都合がいい","形","Stage1 (301-600)"],["potential","潜在的な","形","Stage1 (301-600)"],["financial","財政的な","形","Stage1 (301-600)"],["enormous","莫大な","形","Stage1 (301-600)"],["rare","珍しい","形","Stage1 (301-600)"],["artificial","人工","形","Stage1 (301-600)"],["tiny","ちっちゃな","形","Stage1 (301-600)"],["considerable","かなりの","形","Stage1 (301-600)"],["sensitive","敏感な","形","Stage1 (301-600)"],["intellectual","知的な","形","Stage1 (301-600)"],["thirsty","のどが渇く","形","Stage1 (301-600)"],["polite","礼儀正しい","形","Stage1 (301-600)"],["accurate","正確な","形","Stage1 (301-600)"],["rude","失礼な","形","Stage1 (301-600)"],["sufficient","十分な","形","Stage1 (301-600)"],["urban","都会の","形","Stage1 (301-600)"],["temporary","一時的な","形","Stage1 (301-600)"],["primitive","原始的な","形","Stage1 (301-600)"],["permanent","永久","形","Stage1 (301-600)"],["elderly","高齢の","形","Stage1 (301-600)"],["severe","厳しい","形","Stage1 (301-600)"],["brief","簡潔な","形","Stage1 (301-600)"],["mobile","流動的な","形","Stage1 (301-600)"],["latest","最新の","形","Stage1 (301-600)"],["military","軍事的な","形","Stage1 (301-600)"],["strict","厳しい","形","Stage1 (301-600)"],["solid","固体の","形","Stage1 (301-600)"],["stupid","ばかな","形","Stage1 (301-600)"],["biological","生物","形","Stage1 (301-600)"],["probably","おそらく","副","Stage1 (301-600)"],["hardly","ほとんど～ない","副","Stage1 (301-600)"],["immediately","すぐに","副","Stage1 (301-600)"],["eventually","ついに","副","Stage1 (301-600)"],["frequently","しばしば","副","Stage1 (301-600)"],["extremely","非常に","副","Stage1 (301-600)"],["gradually","だんだん","副","Stage1 (301-600)"],["instantly","すぐに","副","Stage1 (301-600)"],["nevertheless","それにもかかわらず","副","Stage1 (301-600)"],["moreover","その上","副","Stage1 (301-600)"],["relatively","比較的","副","Stage1 (301-600)"],["apparently","一見","副","Stage1 (301-600)"],["definitely","絶対","副","Stage1 (301-600)"],["largely","主に","副","Stage1 (301-600)"],["mostly","大部分は","副","Stage1 (301-600)"],["approximately","およそ","副","Stage1 (301-600)"],["overnight","一晩","副","Stage1 (301-600)"],["accidentally","偶然","副","Stage1 (301-600)"],["despite","にもかかわらず","前","Stage1 (301-600)"],["proceed","進む","動","Stage2 (601-900)"],["ensure","～を確実にする","動","Stage2 (601-900)"],["interpret","～を解釈する","動","Stage2 (601-900)"],["cease","～しなくなる","動","Stage2 (601-900)"],["ban","（公式に）～を禁止する","動","Stage2 (601-900)"],["obey","～に従う","動","Stage2 (601-900)"],["eliminate","(不要なもの)を除去する","動","Stage2 (601-900)"],["resist","～に抵抗する","動","Stage2 (601-900)"],["accompany","〈人〉に同伴する","動","Stage2 (601-900)"],["commit","(罪など)を犯す、～をゆだねる、委任する、(本気で)取り組む","動","Stage2 (601-900)"],["pursue","～を追求する","動","Stage2 (601-900)"],["demonstrate","(証明などが)～を明らかに示す","動","Stage2 (601-900)"],["bet","きっと～だと思う","動","Stage2 (601-900)"],["ruin","～を台無しにする、破壊する","動","Stage2 (601-900)"],["threaten","～を脅迫する","動","Stage2 (601-900)"],["attach","AをBにくっつける","動","Stage2 (601-900)"],["reverse","～を反対にする、逆転する","動","Stage2 (601-900)"],["restrict","～を制限する","動","Stage2 (601-900)"],["compose","～を組み立てる","動","Stage2 (601-900)"],["lean","よりかかる、もたれる","動","Stage2 (601-900)"],["substitute","～を代わりに用いる","動","Stage2 (601-900)"],["trace","～の跡をたどる","動","Stage2 (601-900)"],["interrupt","～を妨げる","動","Stage2 (601-900)"],["confront","～の前に立ちふさがる、～に立ち向かう","動","Stage2 (601-900)"],["illustrate","～を（例で）示す","動","Stage2 (601-900)"],["arrest","～を逮捕する","動","Stage2 (601-900)"],["stimulate","～を刺激する","動","Stage2 (601-900)"],["assure","（～を）保証する","動","Stage2 (601-900)"],["consult","～に相談する、～を参照する","動","Stage2 (601-900)"],["depress","～を憂鬱にさせる","動","Stage2 (601-900)"],["crash","激突する","動","Stage2 (601-900)"],["inspire","～を奮起させる、やる気にさせる","動","Stage2 (601-900)"],["specialize","Aを専門にする、専攻する","動","Stage2 (601-900)"],["cultivate","(植物)を栽培する、(感情・能力などを)育む","動","Stage2 (601-900)"],["fulfill","(約束・夢など)を果たす","動","Stage2 (601-900)"],["transmit","～を送る、伝える","動","Stage2 (601-900)"],["found","～を創立する、設立する","動","Stage2 (601-900)"],["clap","(手など)をたたく","動","Stage2 (601-900)"],["burst","破裂する、突然～しだす","動","Stage2 (601-900)"],["bow","おじぎする","動","Stage2 (601-900)"],["dismiss","(考えなど)を無視する、(人)を解雇する、解散する","動","Stage2 (601-900)"],["breed","～を繁殖させる、繁殖する","動","Stage2 (601-900)"],["prohibit","〈法・団体が〉～を禁じる","動","Stage2 (601-900)"],["oblige","～に強いる","動","Stage2 (601-900)"],["qualify","Aに適任である","動","Stage2 (601-900)"],["invest","（金）を投資する","動","Stage2 (601-900)"],["grasp","～を理解する","動","Stage2 (601-900)"],["collapse","崩壊する","動","Stage2 (601-900)"],["overlook","～を見落とす、～を見逃す","動","Stage2 (601-900)"],["accuse","～を非難する","動","Stage2 (601-900)"],["frustrate","〈人〉を欲求不満にさせる","動","Stage2 (601-900)"],["deprive","AからBを奪う","動","Stage2 (601-900)"],["astonish","～を驚嘆させる","動","Stage2 (601-900)"],["register","～を登録する","動","Stage2 (601-900)"],["correspond","一致する","動","Stage2 (601-900)"],["cast","～を投げる","動","Stage2 (601-900)"],["attribute","AはBのおかげだと思う","動","Stage2 (601-900)"],["neglect","～を無視する、怠る","動","Stage2 (601-900)"],["starve","飢える","動","Stage2 (601-900)"],["resolve","(問題など)を解決する","動","Stage2 (601-900)"],["impose","AをBに課す、押し付ける","動","Stage2 (601-900)"],["convert","～を転換する","動","Stage2 (601-900)"],["scare","～をおびえさせる","動","Stage2 (601-900)"],["constitute","～を構成する、占める、～である","動","Stage2 (601-900)"],["appoint","～を任命する","動","Stage2 (601-900)"],["imply","～を(暗に)意味する","動","Stage2 (601-900)"],["assign","(仕事・物)を割り当てる","動","Stage2 (601-900)"],["nod","うなずく","動","Stage2 (601-900)"],["elect","～を選挙で選ぶ","動","Stage2 (601-900)"],["transfer","～を移す","動","Stage2 (601-900)"],["rob","AからBを奪う","動","Stage2 (601-900)"],["capture","～を捕らえる","動","Stage2 (601-900)"],["undertake","（仕事など）を引き受ける","動","Stage2 (601-900)"],["drown","おぼれ死ぬ","動","Stage2 (601-900)"],["split","～を割る、分裂する","動","Stage2 (601-900)"],["resort","Aに訴える","動","Stage2 (601-900)"],["descend","下る、降りる","動","Stage2 (601-900)"],["irritate","～をいらだたせる","動","Stage2 (601-900)"],["pronounce","〈単語など〉を発音する","動","Stage2 (601-900)"],["equip","～を装備させる","動","Stage2 (601-900)"],["cheat","いかさまをする","動","Stage2 (601-900)"],["emerge","〈隠れていたものが〉現れる","動","Stage2 (601-900)"],["devote","～をささげる","動","Stage2 (601-900)"],["heal","〈けがなど〉を治す、治る","動","Stage2 (601-900)"],["urge","～に強く迫る、～を説得する","動","Stage2 (601-900)"],["envy","～をうらやむ","動","Stage2 (601-900)"],["chase","～を追いかける","動","Stage2 (601-900)"],["prompt","～を促す","動","Stage2 (601-900)"],["withdraw","～を引っ込める、引きこもる、退く、(預金など)を引き出す","動","Stage2 (601-900)"],["detect","～を探知する、～を発見する","動","Stage2 (601-900)"],["interfere","Aを邪魔する","動","Stage2 (601-900)"],["kid","冗談を言う、からかう","動","Stage2 (601-900)"],["launch","(ロケットなど)を打ち上げる","動","Stage2 (601-900)"],["endanger","～を危険にさらす","動","Stage2 (601-900)"],["foster","～を促進する、育成する","動","Stage2 (601-900)"],["diminish","減少する、衰える、～を減らす","動","Stage2 (601-900)"],["spill","～をこぼす","動","Stage2 (601-900)"],["infect","〈人〉に感染する","動","Stage2 (601-900)"],["stem","Aから生じる、Aに由来する","動","Stage2 (601-900)"],["tap","～を軽くたたく","動","Stage2 (601-900)"],["embrace","受け入れる、含む","動","Stage2 (601-900)"],["proportion","比率","名","Stage2 (601-900)"],["contract","契約","名","Stage2 (601-900)"],["chest","胸","名","Stage2 (601-900)"],["treasure","財宝","名","Stage2 (601-900)"],["stock","株(式)","名","Stage2 (601-900)"],["facility","設備、施設","名","Stage2 (601-900)"],["sum","金額、合計、要約","名","Stage2 (601-900)"],["rank","地位","名","Stage2 (601-900)"],["democracy","民主主義、民主国家","名","Stage2 (601-900)"],["emergency","緊急事態","名","Stage2 (601-900)"],["protest","抗議","名","Stage2 (601-900)"],["immigrant","移民","名","Stage2 (601-900)"],["vehicle","車、乗り物、手段","名","Stage2 (601-900)"],["routine","決まりきった仕事、日課","名","Stage2 (601-900)"],["stuff","物","名","Stage2 (601-900)"],["row","列","名","Stage2 (601-900)"],["profile","プロフィール、人物紹介、横顔","名","Stage2 (601-900)"],["dawn","夜明け","名","Stage2 (601-900)"],["welfare","福祉","名","Stage2 (601-900)"],["perspective","見方","名","Stage2 (601-900)"],["enthusiasm","熱意、情熱","名","Stage2 (601-900)"],["faith","信頼","名","Stage2 (601-900)"],["occupation","職業、占領","名","Stage2 (601-900)"],["witness","証人、目撃者","名","Stage2 (601-900)"],["kingdom","王国","名","Stage2 (601-900)"],["equivalent","同等のもの、相当するもの","名","Stage2 (601-900)"],["objective","目的、目標、客観的な","名","Stage2 (601-900)"],["pile","積み重ね","名","Stage2 (601-900)"],["shelter","避難(所)","名","Stage2 (601-900)"],["trial","試み、裁判","名","Stage2 (601-900)"],["honor","名誉","名","Stage2 (601-900)"],["territory","領土、なわ張り","名","Stage2 (601-900)"],["frame","わく","名","Stage2 (601-900)"],["border","国境地帯","名","Stage2 (601-900)"],["statistics","統計(学)","名","Stage2 (601-900)"],["enterprise","企業、事業","名","Stage2 (601-900)"],["context","文脈、状況","名","Stage2 (601-900)"],["load","荷物","名","Stage2 (601-900)"],["grain","穀物","名","Stage2 (601-900)"],["review","再検討","名","Stage2 (601-900)"],["prejudice","偏見","名","Stage2 (601-900)"],["strain","負担","名","Stage2 (601-900)"],["trap","わな、閉じ込められる、わなにかける","名","Stage2 (601-900)"],["temper","気性","名","Stage2 (601-900)"],["slave","奴隷","名","Stage2 (601-900)"],["wound","傷","名","Stage2 (601-900)"],["divorce","離婚","名","Stage2 (601-900)"],["tune","曲","名","Stage2 (601-900)"],["height","高さ、最盛期","名","Stage2 (601-900)"],["faculty","学部、能力","名","Stage2 (601-900)"],["span","期間","名","Stage2 (601-900)"],["dimension","側面、要素、次元","名","Stage2 (601-900)"],["version","型、…版、翻訳、説明","名","Stage2 (601-900)"],["parallel","類似(物)、匹敵するもの","名","Stage2 (601-900)"],["horizon","地平線","名","Stage2 (601-900)"],["acquaintance","知人","名","Stage2 (601-900)"],["burden","重荷","名","Stage2 (601-900)"],["basis","基礎、根拠、方式、やり方","名","Stage2 (601-900)"],["poison","毒","名","Stage2 (601-900)"],["constitution","憲法","名","Stage2 (601-900)"],["administration","経営、行政","名","Stage2 (601-900)"],["charm","魅力","名","Stage2 (601-900)"],["organ","臓器、器官","名","Stage2 (601-900)"],["prey","獲物、えじき","名","Stage2 (601-900)"],["venture","冒険的事業","名","Stage2 (601-900)"],["mission","使命、任務","名","Stage2 (601-900)"],["inquiry","調査、質問、問い合わせ","名","Stage2 (601-900)"],["award","賞","名","Stage2 (601-900)"],["strip","細長い一片","名","Stage2 (601-900)"],["distress","苦しみ、悲嘆、苦難","名","Stage2 (601-900)"],["circulation","循環、流通、発行部数","名","Stage2 (601-900)"],["shade","陰、日陰","名","Stage2 (601-900)"],["stereotype","典型的なイメージ、類型、固定観念","名","Stage2 (601-900)"],["client","依頼人","名","Stage2 (601-900)"],["output","生産高","名","Stage2 (601-900)"],["lord","神","名","Stage2 (601-900)"],["convention","慣習、しきたり、会議、大会","名","Stage2 (601-900)"],["mine","鉱山","名","Stage2 (601-900)"],["craft","工芸、技術、巧みに作る","名","Stage2 (601-900)"],["core","中心、核心","名","Stage2 (601-900)"],["stroke","脳卒中、発作、打撃、一撃、なでる","名","Stage2 (601-900)"],["frontier","国境","名","Stage2 (601-900)"],["peer","同僚、じっと見る","名","Stage2 (601-900)"],["vessel","血管、船、器","名","Stage2 (601-900)"],["disability","障害","名","Stage2 (601-900)"],["gravity","重力","名","Stage2 (601-900)"],["ethic","倫理(学)","名","Stage2 (601-900)"],["terminal","終点","名","Stage2 (601-900)"],["tide","潮流、潮の干満","名","Stage2 (601-900)"],["abuse","虐待","名","Stage2 (601-900)"],["guilty","有罪の、罪の意識がある","形","Stage2 (601-900)"],["vital","きわめて重要な、必要な、活気のある","形","Stage2 (601-900)"],["fellow","仲間の","形","Stage2 (601-900)"],["contemporary","現代の","形","Stage2 (601-900)"],["annual","年に１度の、１年間の","形","Stage2 (601-900)"],["accustomed","慣れた","形","Stage2 (601-900)"],["steady","しっかりした","形","Stage2 (601-900)"],["dull","退屈させる","形","Stage2 (601-900)"],["keen","熱望して、鋭い","形","Stage2 (601-900)"],["loose","ゆるい","形","Stage2 (601-900)"],["delicate","繊細な、微妙で難しい","形","Stage2 (601-900)"],["internal","内部の、国内の","形","Stage2 (601-900)"],["casual","形式ばらない、気楽な","形","Stage2 (601-900)"],["mature","成熟した","形","Stage2 (601-900)"],["concrete","具体的な","形","Stage2 (601-900)"],["awful","ひどい","形","Stage2 (601-900)"],["exhausted","疲れ切っている","形","Stage2 (601-900)"],["overall","全面的な、全体的な","形","Stage2 (601-900)"],["tight","引き締まった、きつい","形","Stage2 (601-900)"],["prime","最も重要な、主要な","形","Stage2 (601-900)"],["genuine","本物の、真の、心からの","形","Stage2 (601-900)"],["modest","控えめな、謙虚な、わずかな","形","Stage2 (601-900)"],["intimate","親密な","形","Stage2 (601-900)"],["minimum","最小限の","形","Stage2 (601-900)"],["sophisticated","高度な","形","Stage2 (601-900)"],["latter","後者の","形","Stage2 (601-900)"],["bitter","苦い、つらい、腹を立てた","形","Stage2 (601-900)"],["peculiar","独特の、固有の","形","Stage2 (601-900)"],["passive","受動的な、消極的な","形","Stage2 (601-900)"],["ethnic","民族的な、民族の","形","Stage2 (601-900)"],["noble","高貴な","形","Stage2 (601-900)"],["vain","むだな","形","Stage2 (601-900)"],["innocent","無罪の、罪のない、無邪気な","形","Stage2 (601-900)"],["underlying","根本的な","形","Stage2 (601-900)"],["alien","外国の、異質な","形","Stage2 (601-900)"],["relevant","関連のある","形","Stage2 (601-900)"],["inclined","Vする傾向がある、Vしたい気がある","形","Stage2 (601-900)"],["awkward","気まずい","形","Stage2 (601-900)"],["brilliant","すばらしい","形","Stage2 (601-900)"],["desperate","必死の","形","Stage2 (601-900)"],["refreshing","さわやかな","形","Stage2 (601-900)"],["thrilled","とてもうれしい","形","Stage2 (601-900)"],["inner","内側の","形","Stage2 (601-900)"],["consistent","矛盾のない、一致した","形","Stage2 (601-900)"],["plain","明白な、わかりやすい","形","Stage2 (601-900)"],["vivid","鮮やかな","形","Stage2 (601-900)"],["miserable","惨めな","形","Stage2 (601-900)"],["substantial","相当な、多大な","形","Stage2 (601-900)"],["fond","Aが好きだ","形","Stage2 (601-900)"],["false","まちがいの","形","Stage2 (601-900)"],["lazy","怠惰な","形","Stage2 (601-900)"],["precisely","正確に、まさに、ちょうど","副","Stage2 (601-900)"],["meanwhile","その間に","副","Stage2 (601-900)"],["altogether","完全に","副","Stage2 (601-900)"],["lately","最近","副","Stage2 (601-900)"],["barely","かろうじて","副","Stage2 (601-900)"],["scarcely","ほとんど～ない","副","Stage2 (601-900)"],["accordingly","それ相応に","副","Stage2 (601-900)"],["deliberately","わざと","副","Stage2 (601-900)"],["beneath","～の下で","前","Stage2 (601-900)"],["whereas","～だが一方","接","Stage2 (601-900)"],["declare","～を宣言する","動","Stage2 (601-900)"],["alter","～を変える","動","Stage2 (601-900)"],["arise","生じる","動","Stage2 (601-900)"],["transform","変える","動","Stage2 (601-900)"],["defeat","～を打ち負かす","動","Stage2 (601-900)"],["investigate","～を調査する","動","Stage2 (601-900)"],["distinguish","～を見分ける","動","Stage2 (601-900)"],["bury","～を埋める","動","Stage2 (601-900)"],["cope","うまく対処する","動","Stage2 (601-900)"],["occur","起こる","動","Stage2 (601-900)"],["accomplish","～をやりとげる","動","Stage2 (601-900)"],["hesitate","ためらう","動","Stage2 (601-900)"],["endure","～に耐える","動","Stage2 (601-900)"],["conclude","～と結論づける","動","Stage2 (601-900)"],["guarantee","～を保証する","動","Stage2 (601-900)"],["dominate","～を支配する","動","Stage2 (601-900)"],["confirm","～を裏付ける","動","Stage2 (601-900)"],["greet","～にあいさつする","動","Stage2 (601-900)"],["entertain","～を楽しませる","動","Stage2 (601-900)"],["defend","～を守る","動","Stage2 (601-900)"],["forbid","～を禁じる","動","Stage2 (601-900)"],["broadcast","～を放送する","動","Stage2 (601-900)"],["sacrifice","～を犠牲にする","動","Stage2 (601-900)"],["punish","～を罰する","動","Stage2 (601-900)"],["glance","ちらりと見る","動","Stage2 (601-900)"],["retain","～を保持する","動","Stage2 (601-900)"],["calculate","～を計算する","動","Stage2 (601-900)"],["sinking","沈む","動","Stage2 (601-900)"],["rescue","～を救助する","動","Stage2 (601-900)"],["beg","～と乞う","動","Stage2 (601-900)"],["define","定義する","動","Stage2 (601-900)"],["deceive","～をだます","動","Stage2 (601-900)"],["convey","～を伝える","動","Stage2 (601-900)"],["sustain","～を維持する","動","Stage2 (601-900)"],["purchase","～を購入する","動","Stage2 (601-900)"],["fade","薄れる","動","Stage2 (601-900)"],["regulate","～を規制する","動","Stage2 (601-900)"],["distribute","～を分配する","動","Stage2 (601-900)"],["enhance","～を向上させる","動","Stage2 (601-900)"],["chat","おしゃべりする","動","Stage2 (601-900)"],["exceed","～を超える","動","Stage2 (601-900)"],["wipe","～をふく","動","Stage2 (601-900)"],["cooperate","協力する","動","Stage2 (601-900)"],["inherit","～を受け継ぐ","動","Stage2 (601-900)"],["unite","～を団結させる","動","Stage2 (601-900)"],["leap","跳ぶ","動","Stage2 (601-900)"],["exaggerate","～を誇張する","動","Stage2 (601-900)"],["conquer","～を征服する","動","Stage2 (601-900)"],["melt","溶ける","動","Stage2 (901-1200)"],["invade","～に侵入する","動","Stage2 (901-1200)"],["modify","～を修正する","動","Stage2 (901-1200)"],["scatter","～をばらまく","動","Stage2 (901-1200)"],["undergo","～を経験する","動","Stage2 (901-1200)"],["evaluate","～を評価する","動","Stage2 (901-1200)"],["bend","身をかがめる","動","Stage2 (901-1200)"],["derive","由来する","動","Stage2 (901-1200)"],["screaming","悲鳴をあげる","動","Stage2 (901-1200)"],["gaze","見つめる","動","Stage2 (901-1200)"],["pray","祈る","動","Stage2 (901-1200)"],["polish","～を磨く","動","Stage2 (901-1200)"],["classify","分類する","動","Stage2 (901-1200)"],["assert","～と主張する","動","Stage2 (901-1200)"],["grab","～をつかむ","動","Stage2 (901-1200)"],["fold","～を折りたたむ","動","Stage2 (901-1200)"],["sweep","～を掃く","動","Stage2 (901-1200)"],["whisper","ささやく","動","Stage2 (901-1200)"],["imitate","～をまねる","動","Stage2 (901-1200)"],["stare","じっと見る","動","Stage2 (901-1200)"],["emphasize","～を強調する","動","Stage2 (901-1200)"],["rid","～を取り除く","動","Stage2 (901-1200)"],["pour","～を注ぐ","動","Stage2 (901-1200)"],["vanish","消える","動","Stage2 (901-1200)"],["restore","～を修復する","動","Stage2 (901-1200)"],["deserve","当然だ","動","Stage2 (901-1200)"],["laboratory","研究所","名","Stage2 (901-1200)"],["conference","会議","名","Stage2 (901-1200)"],["continent","大陸","名","Stage2 (901-1200)"],["insurance","保険","名","Stage2 (901-1200)"],["crew","乗組員たち","名","Stage2 (901-1200)"],["poverty","貧乏","名","Stage2 (901-1200)"],["shortage","不足","名","Stage2 (901-1200)"],["affair","情勢","名","Stage2 (901-1200)"],["exception","例外","名","Stage2 (901-1200)"],["wage","賃金","名","Stage2 (901-1200)"],["wisdom","知恵","名","Stage2 (901-1200)"],["tax","税金","名","Stage2 (901-1200)"],["evolution","進化","名","Stage2 (901-1200)"],["barrier","壁","名","Stage2 (901-1200)"],["category","範ちゅう","名","Stage2 (901-1200)"],["unit","単位","名","Stage2 (901-1200)"],["reputation","評判","名","Stage2 (901-1200)"],["virtue","美徳","名","Stage2 (901-1200)"],["courage","勇気","名","Stage2 (901-1200)"],["sympathy","同情","名","Stage2 (901-1200)"],["union","組合","名","Stage2 (901-1200)"],["civilization","文明","名","Stage2 (901-1200)"],["volume","冊","名","Stage2 (901-1200)"],["blossom","花","名","Stage2 (901-1200)"],["era","時代","名","Stage2 (901-1200)"],["dispute","紛争","名","Stage2 (901-1200)"],["tourism","観光","名","Stage2 (901-1200)"],["mankind","人類","名","Stage2 (901-1200)"],["murder","殺人","名","Stage2 (901-1200)"],["landscape","風景","名","Stage2 (901-1200)"],["destination","目的地","名","Stage2 (901-1200)"],["tale","話","名","Stage2 (901-1200)"],["reform","改革","名","Stage2 (901-1200)"],["muscle","筋肉","名","Stage2 (901-1200)"],["prospect","見通し","名","Stage2 (901-1200)"],["corporation","企業","名","Stage2 (901-1200)"],["colony","植民地","名","Stage2 (901-1200)"],["quarrel","口論","名","Stage2 (901-1200)"],["profession","職業","名","Stage2 (901-1200)"],["aspect","側面","名","Stage2 (901-1200)"],["pause","休止","名","Stage2 (901-1200)"],["conflict","対立","名","Stage2 (901-1200)"],["privilege","特権","名","Stage2 (901-1200)"],["prosperity","繁栄","名","Stage2 (901-1200)"],["genius","天才","名","Stage2 (901-1200)"],["seed","種","名","Stage2 (901-1200)"],["symptom","症状","名","Stage2 (901-1200)"],["merit","長所","名","Stage2 (901-1200)"],["layer","層","名","Stage2 (901-1200)"],["clue","手がかり","名","Stage2 (901-1200)"],["circumstances","状況","名","Stage2 (901-1200)"],["district","地区","名","Stage2 (901-1200)"],["prison","刑務所","名","Stage2 (901-1200)"],["companion","仲間","名","Stage2 (901-1200)"],["executive","重役","名","Stage2 (901-1200)"],["justice","正義","名","Stage2 (901-1200)"],["procedure","手続き","名","Stage2 (901-1200)"],["ray","光線","名","Stage2 (901-1200)"],["heaven","天国","名","Stage2 (901-1200)"],["luxury","贅沢","名","Stage2 (901-1200)"],["oxygen","酸素","名","Stage2 (901-1200)"],["fund","資金","名","Stage2 (901-1200)"],["theme","主題、テーマ","名","Stage2 (901-1200)"],["boundary","境界","名","Stage2 (901-1200)"],["ambition","熱望","名","Stage2 (901-1200)"],["forecast","予報","名","Stage2 (901-1200)"],["psychology","心理学","名","Stage2 (901-1200)"],["labor","労働","名","Stage2 (901-1200)"],["committee","委員会","名","Stage2 (901-1200)"],["physician","医者","名","Stage2 (901-1200)"],["philosophy","哲学","名","Stage2 (901-1200)"],["affection","愛情","名","Stage2 (901-1200)"],["candidate","候補","名","Stage2 (901-1200)"],["bomb","爆弾","名","Stage2 (901-1200)"],["priority","優先","名","Stage2 (901-1200)"],["obstacle","障害","名","Stage2 (901-1200)"],["appetite","食欲","名","Stage2 (901-1200)"],["tension","緊張","名","Stage2 (901-1200)"],["tribe","部族","名","Stage2 (901-1200)"],["budget","予算","名","Stage2 (901-1200)"],["campaign","運動、キャンペーン","名","Stage2 (901-1200)"],["sorrow","悲しみ","名","Stage2 (901-1200)"],["satellite","衛星","名","Stage2 (901-1200)"],["insight","洞察","名","Stage2 (901-1200)"],["cough","せき","名","Stage2 (901-1200)"],["fate","運命","名","Stage2 (901-1200)"],["scheme","計画","名","Stage2 (901-1200)"],["insult","侮辱","名","Stage2 (901-1200)"],["inhabitant","住民","名","Stage2 (901-1200)"],["fossil","化石","名","Stage2 (901-1200)"],["motive","動機","名","Stage2 (901-1200)"],["instinct","本能","名","Stage2 (901-1200)"],["legend","伝説","名","Stage2 (901-1200)"],["empire","帝国","名","Stage2 (901-1200)"],["suburb","郊外","名","Stage2 (901-1200)"],["architecture","建築","名","Stage2 (901-1200)"],["passion","情熱","名","Stage2 (901-1200)"],["cancer","ガン","名","Stage2 (901-1200)"],["logic","論理","名","Stage2 (901-1200)"],["dozen","ダース","名","Stage2 (901-1200)"],["harvest","収穫","名","Stage2 (901-1200)"],["ingredient","材料","名","Stage2 (901-1200)"],["hypothesis","仮説","名","Stage2 (901-1200)"],["voyage","航海","名","Stage2 (901-1200)"],["editor","編集者","名","Stage2 (901-1200)"],["option","選択の自由","名","Stage2 (901-1200)"],["hemisphere","半球","名","Stage2 (901-1200)"],["mechanism","仕組み","名","Stage2 (901-1200)"],["anthropologist","人類学者","名","Stage2 (901-1200)"],["tragedy","悲劇","名","Stage2 (901-1200)"],["antibiotic","抗生物質","名","Stage2 (901-1200)"],["fare","運賃","名","Stage2 (901-1200)"],["debt","借金","名","Stage2 (901-1200)"],["curriculum","教育課程","名","Stage2 (901-1200)"],["component","構成要素","名","Stage2 (901-1200)"],["wheat","小麦","名","Stage2 (901-1200)"],["usage","語法","名","Stage2 (901-1200)"],["castle","城","名","Stage2 (901-1200)"],["famine","飢饉","名","Stage2 (901-1200)"],["extinction","絶滅","名","Stage2 (901-1200)"],["purse","財布","名","Stage2 (901-1200)"],["folk","民族","名","Stage2 (901-1200)"],["explosion","爆発","名","Stage2 (901-1200)"],["portion","部分","名","Stage2 (901-1200)"],["organism","生物","名","Stage2 (901-1200)"],["merchant","商人","名","Stage2 (901-1200)"],["myth","神話","名","Stage2 (901-1200)"],["incident","出来事","名","Stage2 (901-1200)"],["wildlife","野生生物","名","Stage2 (901-1200)"],["congress","議会","名","Stage2 (901-1200)"],["bay","湾","名","Stage2 (901-1200)"],["penalty","刑","名","Stage2 (901-1200)"],["heritage","遺産","名","Stage2 (901-1200)"],["diversity","多様性","名","Stage2 (901-1200)"],["thumb","親指","名","Stage2 (901-1200)"],["geography","地理","名","Stage2 (901-1200)"],["factor","要因","名","Stage2 (901-1200)"],["discrimination","差別","名","Stage2 (901-1200)"],["virus","ウイルス","名","Stage2 (901-1200)"],["statue","像","名","Stage2 (901-1200)"],["priest","神父","名","Stage2 (901-1200)"],["pioneer","先駆者","名","Stage2 (901-1200)"],["trait","特徴","名","Stage2 (901-1200)"],["bond","きずな","名","Stage2 (901-1200)"],["grocery","食料品","名","Stage2 (901-1200)"],["secretary","秘書","名","Stage2 (901-1200)"],["dialect","方言","名","Stage2 (901-1200)"],["astronomy","天文学","名","Stage2 (901-1200)"],["youngster","子供","名","Stage2 (901-1200)"],["substance","物質","名","Stage2 (901-1200)"],["finding","発見","名","Stage2 (901-1200)"],["strategy","戦略","名","Stage2 (901-1200)"],["lung","肺","名","Stage2 (901-1200)"],["opponent","敵","名","Stage2 (901-1200)"],["ritual","儀式","名","Stage2 (901-1200)"],["outcome","結果","名","Stage2 (901-1200)"],["conservation","環境保護","名","Stage2 (901-1200)"],["mammal","哺乳類","名","Stage2 (901-1200)"],["telescope","望遠鏡","名","Stage2 (901-1200)"],["refugee","難民","名","Stage2 (901-1200)"],["code","規則","名","Stage2 (901-1200)"],["flavor","風味","名","Stage2 (901-1200)"],["particle","粒子","名","Stage2 (901-1200)"],["nursing","看護","名","Stage2 (901-1200)"],["suicide","自殺","名","Stage2 (901-1200)"],["habitat","生息地","名","Stage2 (901-1200)"],["bullying","いじめ","名","Stage2 (901-1200)"],["dinosaur","恐竜","名","Stage2 (901-1200)"],["council","議会","名","Stage2 (901-1200)"],["gender","性別","名","Stage2 (901-1200)"],["surgery","手術","名","Stage2 (901-1200)"],["innovation","革新","名","Stage2 (901-1200)"],["protein","タンパク質","名","Stage2 (901-1200)"],["nutrition","栄養","名","Stage2 (901-1200)"],["disaster","災害","名","Stage2 (901-1200)"],["emission","排出","名","Stage2 (901-1200)"],["ape","類人猿","名","Stage2 (901-1200)"],["molecule","分子","名","Stage2 (901-1200)"],["sweat","汗","名","Stage2 (901-1200)"],["transplant","移植","名","Stage2 (901-1200)"],["species","種","名","Stage2 (901-1200)"],["tip","先","名","Stage2 (901-1200)"],["cattle","牛","名","Stage2 (901-1200)"],["density","密度","名","Stage2 (901-1200)"],["concept","概念","名","Stage2 (901-1200)"],["pale","青白い","形","Stage2 (901-1200)"],["precious","貴重な","形","Stage2 (901-1200)"],["loyal","忠実な","形","Stage2 (901-1200)"],["isolated","孤立している","形","Stage2 (901-1200)"],["generous","気前のよい","形","Stage2 (901-1200)"],["tropical","熱帯","形","Stage2 (901-1200)"],["reluctant","したがらない","形","Stage2 (901-1200)"],["vague","漠然とした","形","Stage2 (901-1200)"],["vast","広大な","形","Stage2 (901-1200)"],["numerous","たくさんの","形","Stage2 (901-1200)"],["rural","田舎の","形","Stage2 (901-1200)"],["widespread","広まっている","形","Stage2 (901-1200)"],["complicated","複雑な","形","Stage2 (901-1200)"],["visible","目に見える","形","Stage2 (901-1200)"],["raw","生の","形","Stage2 (901-1200)"],["remote","へんぴな","形","Stage2 (901-1200)"],["urgent","緊急の","形","Stage2 (901-1200)"],["silly","ばかな","形","Stage2 (901-1200)"],["striking","いちじるしい","形","Stage2 (901-1200)"],["adequate","十分な","形","Stage2 (901-1200)"],["extraordinary","並外れた","形","Stage2 (901-1200)"],["odd","おかしな","形","Stage2 (901-1200)"],["abstract","抽象的な","形","Stage2 (901-1200)"],["mutual","相互の","形","Stage2 (901-1200)"],["excessive","過度の","形","Stage2 (901-1200)"],["ashamed","恥ずかしい","形","Stage2 (901-1200)"],["tremendous","とてつもない","形","Stage2 (901-1200)"],["inevitable","避けられない","形","Stage2 (901-1200)"],["pure","純","形","Stage2 (901-1200)"],["stable","安定した","形","Stage2 (901-1200)"],["indifferent","無関心だ","形","Stage2 (901-1200)"],["aggressive","攻撃的な","形","Stage2 (901-1200)"],["ultimate","究極の","形","Stage2 (901-1200)"],["shy","内気な","形","Stage2 (901-1200)"],["solar","太陽","形","Stage2 (901-1200)"],["profound","深い","形","Stage2 (901-1200)"],["subtle","微妙な","形","Stage2 (901-1200)"],["conservative","保守","形","Stage2 (901-1200)"],["brave","勇敢な","形","Stage2 (901-1200)"],["intense","強烈な","形","Stage2 (901-1200)"],["alcoholic","アルコールの","形","Stage2 (901-1200)"],["manual","手を使う","形","Stage2 (901-1200)"],["cruel","残酷な","形","Stage2 (901-1200)"],["rational","理性的な","形","Stage2 (901-1200)"],["initial","最初の","形","Stage2 (901-1200)"],["immune","免疫","形","Stage2 (901-1200)"],["linguistic","言語の","形","Stage2 (901-1200)"],["crucial","重大な","形","Stage2 (901-1200)"],["verbal","言葉による","形","Stage2 (901-1200)"],["optimistic","楽観的な","形","Stage2 (901-1200)"],["flexible","柔軟な","形","Stage2 (901-1200)"],["grateful","感謝している","形","Stage2 (901-1200)"],["lively","生き生きとした","形","Stage2 (901-1200)"],["overwhelming","圧倒的な","形","Stage2 (901-1200)"],["abundant","豊富な","形","Stage2 (901-1200)"],["selfish","利己的な","形","Stage2 (901-1200)"],["ugly","みにくい","形","Stage2 (901-1200)"],["racial","人種の","形","Stage2 (901-1200)"],["prominent","有名な","形","Stage2 (901-1200)"],["controversial","物議を呼ぶ","形","Stage2 (901-1200)"],["federal","連邦の","形","Stage2 (901-1200)"],["ridiculous","ばかげた","形","Stage2 (901-1200)"],["imaginary","架空の","形","Stage2 (901-1200)"],["harsh","厳しい","形","Stage2 (901-1200)"],["random","無作為な","形","Stage2 (901-1200)"],["adolescent","思春期の","形","Stage2 (901-1200)"],["up-to-date","最新の","形","Stage2 (901-1200)"],["liberal","自由主義の","形","Stage2 (901-1200)"],["prior","前の","形","Stage2 (901-1200)"],["moderate","適度な","形","Stage2 (901-1200)"],["fluent","流ちょうな","形","Stage2 (901-1200)"],["elaborate","手の込んだ","形","Stage2 (901-1200)"],["incredible","信じられない","形","Stage2 (901-1200)"],["radical","根本的な","形","Stage2 (901-1200)"],["acid","酸性の","形","Stage2 (901-1200)"],["deaf","耳が不自由な","形","Stage2 (901-1200)"],["medieval","中世の","形","Stage2 (901-1200)"],["ecological","生態","形","Stage2 (901-1200)"],["slight","少しの","形","Stage2 (901-1200)"],["ignorant","無知な","形","Stage2 (901-1200)"],["cognitive","認知","形","Stage2 (901-1200)"],["absolutely","絶対に","副","Stage2 (901-1200)"],["virtually","ほとんど","副","Stage2 (901-1200)"],["somewhat","多少","副","Stage2 (901-1200)"],["merely","単に","副","Stage2 (901-1200)"],["literally","文字通り","副","Stage2 (901-1200)"],["seemingly","一見","副","Stage2 (901-1200)"],["regardless","関係なく","副","Stage2 (901-1200)"],["thoroughly","徹底的に","副","Stage2 (901-1200)"],["submit","Aに服従する、提出する","動","Stage3 (1201-1500)"],["tempt","誘惑する、する気にさせる","動","Stage3 (1201-1500)"],["resign","辞職する","動","Stage3 (1201-1500)"],["conform","従う","動","Stage3 (1201-1500)"],["confine","限定する","動","Stage3 (1201-1500)"],["assemble","組み立てる","動","Stage3 (1201-1500)"],["dedicate","ささげる","動","Stage3 (1201-1500)"],["advocate","主張する","動","Stage3 (1201-1500)"],["thrive","繁栄する","動","Stage3 (1201-1500)"],["provoke","引き起こす","動","Stage3 (1201-1500)"],["dictate","命じる、要求する、決定する","動","Stage3 (1201-1500)"],["exploit","利用する、開発する","動","Stage3 (1201-1500)"],["surrender","降伏する","動","Stage3 (1201-1500)"],["reproduce","再生する、複製する、繁殖する[させる]","動","Stage3 (1201-1500)"],["acknowledge","認める","動","Stage3 (1201-1500)"],["swell","ふくらむ","動","Stage3 (1201-1500)"],["shed","落とす","動","Stage3 (1201-1500)"],["wind","曲がる","動","Stage3 (1201-1500)"],["cite","引き合いに出す","動","Stage3 (1201-1500)"],["digest","消化する","動","Stage3 (1201-1500)"],["skip","とばす、抜かす","動","Stage3 (1201-1500)"],["bind","縛る、束縛する","動","Stage3 (1201-1500)"],["dissolve","溶解する","動","Stage3 (1201-1500)"],["implement","実行する","動","Stage3 (1201-1500)"],["steer","操縦する","動","Stage3 (1201-1500)"],["congratulate","祝福する","動","Stage3 (1201-1500)"],["designate","指定する","動","Stage3 (1201-1500)"],["violate","破る、違反する","動","Stage3 (1201-1500)"],["presume","推定する、思う","動","Stage3 (1201-1500)"],["recruit","（新人を）入れる","動","Stage3 (1201-1500)"],["coincide","同時に起きる、重なる","動","Stage3 (1201-1500)"],["enforce","施行する","動","Stage3 (1201-1500)"],["displace","とってかわる、故郷から追い出す","動","Stage3 (1201-1500)"],["shrink","縮む、縮ませる、減る","動","Stage3 (1201-1500)"],["betray","裏切る、もらす","動","Stage3 (1201-1500)"],["comprise","構成される、構成する、占める","動","Stage3 (1201-1500)"],["indulge","ふける","動","Stage3 (1201-1500)"],["penetrate","入り込む","動","Stage3 (1201-1500)"],["devastate","壊滅させる","動","Stage3 (1201-1500)"],["plunge","突っ込む","動","Stage3 (1201-1500)"],["bounce","はね返る","動","Stage3 (1201-1500)"],["contradict","矛盾する","動","Stage3 (1201-1500)"],["prescribe","処方する","動","Stage3 (1201-1500)"],["oppress","しいたげる","動","Stage3 (1201-1500)"],["cherish","胸に抱く","動","Stage3 (1201-1500)"],["illuminate","照らす、解明する","動","Stage3 (1201-1500)"],["trigger","きっかけになる","動","Stage3 (1201-1500)"],["commute","通勤する、通学する","動","Stage3 (1201-1500)"],["induce","誘う","動","Stage3 (1201-1500)"],["utilize","利用する","動","Stage3 (1201-1500)"],["snap","ポキンと折れる、ポキンと折る","動","Stage3 (1201-1500)"],["donate","提供する","動","Stage3 (1201-1500)"],["hatch","（卵・ヒナ）かえす、かえる","動","Stage3 (1201-1500)"],["enclose","囲む","動","Stage3 (1201-1500)"],["prevail","普及している、広まる","動","Stage3 (1201-1500)"],["sigh","ため息をつく","動","Stage3 (1201-1500)"],["leak","漏れる、漏らす","動","Stage3 (1201-1500)"],["compel","強制する","動","Stage3 (1201-1500)"],["crush","押しつぶす","動","Stage3 (1201-1500)"],["comprehend","理解する","動","Stage3 (1201-1500)"],["negotiate","交渉する","動","Stage3 (1201-1500)"],["persist","持続する、残る","動","Stage3 (1201-1500)"],["multiply","増やす、増える、掛ける","動","Stage3 (1201-1500)"],["conceive","想像する","動","Stage3 (1201-1500)"],["compensate","埋め合わせる","動","Stage3 (1201-1500)"],["suspend","中止する、つるす","動","Stage3 (1201-1500)"],["stir","かきたてる","動","Stage3 (1201-1500)"],["soak","浸す、びしょぬれにする、吸収する","動","Stage3 (1201-1500)"],["refine","洗練する、磨きをかける","動","Stage3 (1201-1500)"],["arouse","刺激する、かき立てる","動","Stage3 (1201-1500)"],["precede","先行する","動","Stage3 (1201-1500)"],["render","OをCにする、変える","動","Stage3 (1201-1500)"],["mount","すえつける、乗る","動","Stage3 (1201-1500)"],["retreat","退く","動","Stage3 (1201-1500)"],["startle","驚かせる","動","Stage3 (1201-1500)"],["dare","する勇気がある","動","Stage3 (1201-1500)"],["sphere","領域、範囲","名","Stage3 (1201-1500)"],["sequence","連続、順番、順序","名","Stage3 (1201-1500)"],["deposit","預金、頭金、堆積物","名","Stage3 (1201-1500)"],["poll","世論調査、投票","名","Stage3 (1201-1500)"],["caution","用心","名","Stage3 (1201-1500)"],["rage","激怒、怒り","名","Stage3 (1201-1500)"],["formula","式、公式、方法、秘訣、解決策","名","Stage3 (1201-1500)"],["plot","筋、たくらみ、陰謀","名","Stage3 (1201-1500)"],["scope","範囲","名","Stage3 (1201-1500)"],["norm","規範","名","Stage3 (1201-1500)"],["disgust","嫌悪","名","Stage3 (1201-1500)"],["compromise","妥協","名","Stage3 (1201-1500)"],["supervisor","監督者","名","Stage3 (1201-1500)"],["paradox","逆説","名","Stage3 (1201-1500)"],["tissue","（生物の）組織；ティッシュペーパー","名","Stage3 (1201-1500)"],["breakdown","崩壊","名","Stage3 (1201-1500)"],["initiative","構想、主導権","名","Stage3 (1201-1500)"],["fabric","織物、布","名","Stage3 (1201-1500)"],["publicity","宣伝、広告","名","Stage3 (1201-1500)"],["summit","頂上、頂点、首脳会議","名","Stage3 (1201-1500)"],["flock","群れ","名","Stage3 (1201-1500)"],["plague","疫病","名","Stage3 (1201-1500)"],["haste","急ぐこと","名","Stage3 (1201-1500)"],["nap","うたた寝","名","Stage3 (1201-1500)"],["ally","同盟国","名","Stage3 (1201-1500)"],["draft","下書き、草稿","名","Stage3 (1201-1500)"],["spectacle","光景","名","Stage3 (1201-1500)"],["premise","前提","名","Stage3 (1201-1500)"],["asset","財産","名","Stage3 (1201-1500)"],["lag","遅れ","名","Stage3 (1201-1500)"],["therapy","療法、治療法","名","Stage3 (1201-1500)"],["reception","もてなし","名","Stage3 (1201-1500)"],["compound","化合物","名","Stage3 (1201-1500)"],["blessing","ありがたいもの、恵み","名","Stage3 (1201-1500)"],["sensation","感覚、感じ","名","Stage3 (1201-1500)"],["recession","不景気、不況","名","Stage3 (1201-1500)"],["pole","棒、極","名","Stage3 (1201-1500)"],["outlook","態度、考え方、見通し、見込み","名","Stage3 (1201-1500)"],["endeavor","活動","名","Stage3 (1201-1500)"],["mercy","慈悲、情け","名","Stage3 (1201-1500)"],["counterpart","相当するもの","名","Stage3 (1201-1500)"],["session","期間、討論","名","Stage3 (1201-1500)"],["spectrum","変動範囲、領域","名","Stage3 (1201-1500)"],["junk","くず、がらくた","名","Stage3 (1201-1500)"],["worship","崇拝","名","Stage3 (1201-1500)"],["apt","しがちである、する傾向がある","形","Stage3 (1201-1500)"],["humble","謙虚な、粗末な","形","Stage3 (1201-1500)"],["entitled","得る権利がある、題された","形","Stage3 (1201-1500)"],["valid","妥当な、正当な","形","Stage3 (1201-1500)"],["faint","かすかな","形","Stage3 (1201-1500)"],["stiff","堅い","形","Stage3 (1201-1500)"],["obscure","わかりにくい","形","Stage3 (1201-1500)"],["fierce","激しい","形","Stage3 (1201-1500)"],["acute","（問題が）深刻な、（感覚・痛みが）鋭い","形","Stage3 (1201-1500)"],["idle","（仕事がなくて）何もしていない","形","Stage3 (1201-1500)"],["crude","粗末な、粗野な","形","Stage3 (1201-1500)"],["jealous","嫉妬深い、羨ましい","形","Stage3 (1201-1500)"],["pregnant","妊娠している","形","Stage3 (1201-1500)"],["liable","しがちである、可能性が高い","形","Stage3 (1201-1500)"],["stubborn","頑固な","形","Stage3 (1201-1500)"],["decent","まともな","形","Stage3 (1201-1500)"],["marvelous","驚くべき","形","Stage3 (1201-1500)"],["misleading","誤解を招く","形","Stage3 (1201-1500)"],["synthetic","合成の","形","Stage3 (1201-1500)"],["classical","クラシックの","形","Stage3 (1201-1500)"],["Muslim","イスラム教の","形","Stage3 (1201-1500)"],["anticipate","予想する","動","Stage3 (1201-1500)"],["rub","こする","動","Stage3 (1201-1500)"],["dispose","処理する","動","Stage3 (1201-1500)"],["refrain","控える","動","Stage3 (1201-1500)"],["accumulate","蓄積する","動","Stage3 (1201-1500)"],["boost","活気づける","動","Stage3 (1201-1500)"],["drag","引きずる","動","Stage3 (1201-1500)"],["revise","修正する","動","Stage3 (1201-1500)"],["scratch","かく","動","Stage3 (1201-1500)"],["roar","ほえる","動","Stage3 (1201-1500)"],["quote","引用する","動","Stage3 (1201-1500)"],["bloom","咲く","動","Stage3 (1201-1500)"],["insert","差し込む","動","Stage3 (1201-1500)"],["awaiting","待つ","動","Stage3 (1201-1500)"],["dread","恐れる","動","Stage3 (1201-1500)"],["conceal","隠す","動","Stage3 (1201-1500)"],["enrich","豊かにする","動","Stage3 (1201-1500)"],["cling","固執する","動","Stage3 (1201-1500)"],["surpass","まさる","動","Stage3 (1201-1500)"],["suppress","抑える","動","Stage3 (1201-1500)"],["portray","描く","動","Stage3 (1201-1500)"],["soaring","急上昇する","動","Stage3 (1201-1500)"],["drain","排出する","動","Stage3 (1201-1500)"],["glow","ボーッと光る","動","Stage3 (1201-1500)"],["migrate","移住する","動","Stage3 (1201-1500)"],["exclaim","叫ぶ","動","Stage3 (1201-1500)"],["exert","及ぼす","動","Stage3 (1201-1500)"],["disguise","隠す","動","Stage3 (1201-1500)"],["accelerate","加速する","動","Stage3 (1201-1500)"],["dwell","住む","動","Stage3 (1201-1500)"],["integrate","融けこませる","動","Stage3 (1201-1500)"],["weep","泣く","動","Stage3 (1201-1500)"],["reassure","安心させる","動","Stage3 (1201-1500)"],["crawl","はって進む","動","Stage3 (1201-1500)"],["restrain","抑制する","動","Stage3 (1201-1500)"],["resent","腹を立てる","動","Stage3 (1201-1500)"],["yell","大声で叫ぶ","動","Stage3 (1201-1500)"],["assess","評価する","動","Stage3 (1201-1500)"],["carve","彫る","動","Stage3 (1201-1500)"],["halt","止める","動","Stage3 (1201-1500)"],["inspect","検査する","動","Stage3 (1201-1500)"],["tackle","取り組む","動","Stage3 (1201-1500)"],["omit","省く","動","Stage3 (1201-1500)"],["chew","かむ","動","Stage3 (1201-1500)"],["resume","再開する","動","Stage3 (1201-1500)"],["mold","作る","動","Stage3 (1201-1500)"],["accommodate","収容できる","動","Stage3 (1201-1500)"],["erase","消す","動","Stage3 (1201-1500)"],["inferred","推量する","動","Stage3 (1201-1500)"],["revive","生き返らせる","動","Stage3 (1201-1500)"],["contemplate","考える","動","Stage3 (1201-1500)"],["rotate","回転する","動","Stage3 (1201-1500)"],["disrupt","かき乱す","動","Stage3 (1201-1500)"],["navigate","進路を決める","動","Stage3 (1201-1500)"],["ache","痛む","動","Stage3 (1201-1500)"],["discard","捨てる","動","Stage3 (1201-1500)"],["incorporate","取り入れる","動","Stage3 (1201-1500)"],["overtake","追い越す","動","Stage3 (1201-1500)"],["supplement","補う","動","Stage3 (1201-1500)"],["manipulate","操作する","動","Stage3 (1201-1500)"],["nourish","養う","動","Stage3 (1201-1500)"],["squeeze","しぼる","動","Stage3 (1201-1500)"],["depict","描く","動","Stage3 (1201-1500)"],["distract","そらす","動","Stage3 (1201-1500)"],["disclose","暴露する","動","Stage3 (1201-1500)"],["enroll","入学する","動","Stage3 (1201-1500)"],["nurture","育てる","動","Stage3 (1201-1500)"],["speculate","推測する","動","Stage3 (1201-1500)"],["prolong","延ばす","動","Stage3 (1201-1500)"],["execute","処刑する","動","Stage3 (1201-1500)"],["uncover","明らかにする","動","Stage3 (1201-1500)"],["tremble","震える","動","Stage3 (1201-1500)"],["seize","つかむ","動","Stage3 (1201-1500)"],["abolish","廃止する","動","Stage3 (1201-1500)"],["scold","しかる","動","Stage3 (1201-1500)"],["attain","達成する","動","Stage3 (1201-1500)"],["utter","発する","動","Stage3 (1201-1500)"],["flee","逃げる","動","Stage3 (1201-1500)"],["offending","怒らせる","動","Stage3 (1201-1500)"],["confess","告白する","動","Stage3 (1201-1500)"],["postpone","延期する","動","Stage3 (1201-1500)"],["drift","漂う","動","Stage3 (1201-1500)"],["weave","織る","動","Stage3 (1201-1500)"],["install","備えつける","動","Stage3 (1201-1500)"],["twist","ねじ曲げる","動","Stage3 (1201-1500)"],["extract","取り出す","動","Stage3 (1201-1500)"],["bump","ぶつかる","動","Stage3 (1201-1500)"],["despise","軽蔑する","動","Stage3 (1201-1500)"],["tolerate","我慢する","動","Stage3 (1201-1500)"],["boast","自慢する","動","Stage3 (1201-1500)"],["flourishing","栄えている","動","Stage3 (1201-1500)"],["disregard","無視する","動","Stage3 (1201-1500)"],["tease","からかう","動","Stage3 (1201-1500)"],["reinforce","強める","動","Stage3 (1201-1500)"],["strive","努力する","動","Stage3 (1201-1500)"],["coordinate","合わせる","動","Stage3 (1201-1500)"],["yawn","あくびをする","動","Stage3 (1201-1500)"],["hug","抱きしめる","動","Stage3 (1201-1500)"],["combat","戦う","動","Stage3 (1201-1500)"],["knit","編む","動","Stage3 (1201-1500)"],["fatigue","疲労","名","Stage3 (1201-1500)"],["fame","名声","名","Stage3 (1201-1500)"],["mess","めちゃくちゃ","名","Stage3 (1201-1500)"],["dignity","尊厳","名","Stage3 (1201-1500)"],["canal","運河","名","Stage3 (1201-1500)"],["drought","干ばつ","名","Stage3 (1201-1500)"],["despair","絶望","名","Stage3 (1201-1500)"],["interval","間隔","名","Stage3 (1201-1500)"],["luggage","荷物","名","Stage3 (1201-1500)"],["behalf","代表して","名","Stage3 (1201-1500)"],["impulse","衝動","名","Stage3 (1201-1500)"],["debris","破片","名","Stage3 (1201-1500)"],["beast","野獣","名","Stage3 (1201-1500)"],["superstition","迷信","名","Stage3 (1201-1500)"],["illusion","幻想、錯覚","名","Stage3 (1201-1500)"],["thread","糸","名","Stage3 (1201-1500)"],["intake","摂取量","名","Stage3 (1201-1500)"],["feast","宴会","名","Stage3 (1201-1500)"],["transition","移り変わり","名","Stage3 (1201-1500)"],["misery","悲惨さ","名","Stage3 (1201-1500)"],["radiation","放射線","名","Stage3 (1201-1500)"],["log","丸太","名","Stage3 (1201-1500)"],["consensus","合意","名","Stage3 (1201-1500)"],["deed","行い","名","Stage3 (1201-1500)"],["proverb","ことわざ","名","Stage3 (1201-1500)"],["compliment","ほめ言葉","名","Stage3 (1201-1500)"],["flame","炎","名","Stage3 (1201-1500)"],["anniversary","記念日","名","Stage3 (1201-1500)"],["conscience","良心","名","Stage3 (1201-1500)"],["expedition","探検","名","Stage3 (1201-1500)"],["offspring","子孫","名","Stage3 (1201-1500)"],["allowance","こづかい","名","Stage3 (1201-1500)"],["headline","大見出し","名","Stage3 (1201-1500)"],["treaty","条約","名","Stage3 (1201-1500)"],["monument","記念碑","名","Stage3 (1201-1500)"],["worm","虫","名","Stage3 (1201-1500)"],["remedy","治療法","名","Stage3 (1201-1500)"],["encyclopedia","百科事典","名","Stage3 (1201-1500)"],["glimpse","ちらり","名","Stage3 (1201-1500)"],["personnel","職員","名","Stage3 (1201-1500)"],["triumph","勝利","名","Stage3 (1201-1500)"],["arithmetic","算数","名","Stage3 (1201-1500)"],["self-esteem","自尊心","名","Stage3 (1201-1500)"],["microbe","微生物","名","Stage3 (1201-1500)"],["odds","可能性","名","Stage3 (1201-1500)"],["chaos","混沌","名","Stage3 (1201-1500)"],["destiny","運命","名","Stage3 (1201-1500)"],["diameter","直径","名","Stage3 (1201-1500)"],["lottery","宝くじ","名","Stage3 (1201-1500)"],["souvenir","みやげ物","名","Stage3 (1201-1500)"],["trail","小道","名","Stage3 (1201-1500)"],["ratio","比率","名","Stage3 (1201-1500)"],["sword","剣","名","Stage3 (1201-1500)"],["whistle","笛","名","Stage3 (1201-1500)"],["sentiment","感情","名","Stage3 (1201-1500)"],["chore","雑用","名","Stage3 (1201-1500)"],["courtesy","礼儀","名","Stage3 (1201-1500)"],["mayor","市長","名","Stage3 (1201-1500)"],["surveillance","監視、見張り","名","Stage3 (1501-1700)"],["trash","ごみ","名","Stage3 (1501-1700)"],["prestige","名声","名","Stage3 (1501-1700)"],["headquarters","本部、本社","名","Stage3 (1501-1700)"],["wilderness","荒野","名","Stage3 (1501-1700)"],["orbit","軌道","名","Stage3 (1501-1700)"],["bias","偏見","名","Stage3 (1501-1700)"],["republic","共和国","名","Stage3 (1501-1700)"],["bargain","掘り出し物","名","Stage3 (1501-1700)"],["domain","領域","名","Stage3 (1501-1700)"],["fragment","破片","名","Stage3 (1501-1700)"],["galaxy","星雲","名","Stage3 (1501-1700)"],["lap","ひざ","名","Stage3 (1501-1700)"],["deadline","締め切り","名","Stage3 (1501-1700)"],["bullet","弾丸","名","Stage3 (1501-1700)"],["pedestrian","歩行者","名","Stage3 (1501-1700)"],["wit","機知","名","Stage3 (1501-1700)"],["nuisance","迷惑","名","Stage3 (1501-1700)"],["criteria","基準","名","Stage3 (1501-1700)"],["hardship","苦難","名","Stage3 (1501-1700)"],["glory","栄光","名","Stage3 (1501-1700)"],["pavement","歩道","名","Stage3 (1501-1700)"],["navy","海軍","名","Stage3 (1501-1700)"],["script","台本","名","Stage3 (1501-1700)"],["pension","年金","名","Stage3 (1501-1700)"],["province","州","名","Stage3 (1501-1700)"],["surplus","余剰","名","Stage3 (1501-1700)"],["moisture","水分","名","Stage3 (1501-1700)"],["patch","あて布","名","Stage3 (1501-1700)"],["altitude","高度、標高","名","Stage3 (1501-1700)"],["thermometer","温度計","名","Stage3 (1501-1700)"],["tuition","授業料","名","Stage3 (1501-1700)"],["troop","軍隊","名","Stage3 (1501-1700)"],["primate","霊長類","名","Stage3 (1501-1700)"],["flaw","欠陥","名","Stage3 (1501-1700)"],["nephew","甥","名","Stage3 (1501-1700)"],["garment","衣服、衣類","名","Stage3 (1501-1700)"],["diagnosis","診断","名","Stage3 (1501-1700)"],["commerce","商業","名","Stage3 (1501-1700)"],["antiquity","古代、古物","名","Stage3 (1501-1700)"],["fraction","ほんの一部","名","Stage3 (1501-1700)"],["irony","皮肉","名","Stage3 (1501-1700)"],["nightmare","悪夢","名","Stage3 (1501-1700)"],["defect","欠陥","名","Stage3 (1501-1700)"],["certificate","証明書","名","Stage3 (1501-1700)"],["decay","腐敗","名","Stage3 (1501-1700)"],["erosion","浸食","名","Stage3 (1501-1700)"],["recipe","秘けつ","名","Stage3 (1501-1700)"],["skeleton","骨格","名","Stage3 (1501-1700)"],["grace","優雅さ","名","Stage3 (1501-1700)"],["landmark","名所","名","Stage3 (1501-1700)"],["dementia","認知症","名","Stage3 (1501-1700)"],["flesh","肉","名","Stage3 (1501-1700)"],["collision","衝突、対立","名","Stage3 (1501-1700)"],["hazard","危険なもの","名","Stage3 (1501-1700)"],["tomb","墓","名","Stage3 (1501-1700)"],["injection","注射","名","Stage3 (1501-1700)"],["breakthrough","飛躍的進歩","名","Stage3 (1501-1700)"],["leather","革","名","Stage3 (1501-1700)"],["jewelry","宝石","名","Stage3 (1501-1700)"],["cue","合図","名","Stage3 (1501-1700)"],["ambulance","救急車","名","Stage3 (1501-1700)"],["estate","不動産","名","Stage3 (1501-1700)"],["commodity","商品","名","Stage3 (1501-1700)"],["departure","出発","名","Stage3 (1501-1700)"],["phase","段階","名","Stage3 (1501-1700)"],["thief","泥棒","名","Stage3 (1501-1700)"],["saint","聖","名","Stage3 (1501-1700)"],["sculpture","彫刻","名","Stage3 (1501-1700)"],["grief","悲しみ","名","Stage3 (1501-1700)"],["lane","車線","名","Stage3 (1501-1700)"],["predator","捕食動物","名","Stage3 (1501-1700)"],["fluid","流体","名","Stage3 (1501-1700)"],["incentive","はげみ","名","Stage3 (1501-1700)"],["bride","花嫁","名","Stage3 (1501-1700)"],["intervention","介入","名","Stage3 (1501-1700)"],["margin","差","名","Stage3 (1501-1700)"],["biography","伝記","名","Stage3 (1501-1700)"],["consent","同意","名","Stage3 (1501-1700)"],["volcano","火山","名","Stage3 (1501-1700)"],["rebel","反逆者","名","Stage3 (1501-1700)"],["metaphor","比喩","名","Stage3 (1501-1700)"],["legislation","法律","名","Stage3 (1501-1700)"],["lightning","雷","名","Stage3 (1501-1700)"],["pesticide","殺虫剤","名","Stage3 (1501-1700)"],["column","コラム","名","Stage3 (1501-1700)"],["rumor","うわさ","名","Stage3 (1501-1700)"],["dust","ほこり","名","Stage3 (1501-1700)"],["dialogue","対話","名","Stage3 (1501-1700)"],["kindergarten","幼稚園","名","Stage3 (1501-1700)"],["diabetes","糖尿病","名","Stage3 (1501-1700)"],["obesity","肥満","名","Stage3 (1501-1700)"],["patent","特許","名","Stage3 (1501-1700)"],["chapter","章","名","Stage3 (1501-1700)"],["palace","宮殿","名","Stage3 (1501-1700)"],["laundry","洗濯","名","Stage3 (1501-1700)"],["ward","病棟","名","Stage3 (1501-1700)"],["outbreak","ぼっ発","名","Stage3 (1501-1700)"],["equation","方程式","名","Stage3 (1501-1700)"],["archaeologist","考古学者","名","Stage3 (1501-1700)"],["corruption","腐敗","名","Stage3 (1501-1700)"],["germ","細菌","名","Stage3 (1501-1700)"],["revenue","収入","名","Stage3 (1501-1700)"],["spouse","配偶者","名","Stage3 (1501-1700)"],["epidemic","流行","名","Stage3 (1501-1700)"],["mortality","死亡","名","Stage3 (1501-1700)"],["syndrome","症候群","名","Stage3 (1501-1700)"],["retail","小売り","名","Stage3 (1501-1700)"],["dose","量","名","Stage3 (1501-1700)"],["beverage","飲み物","名","Stage3 (1501-1700)"],["metabolism","新陳代謝","名","Stage3 (1501-1700)"],["hybrid","交配種","名","Stage3 (1501-1700)"],["scent","香り","名","Stage3 (1501-1700)"],["inflammation","炎症","名","Stage3 (1501-1700)"],["pill","薬","名","Stage3 (1501-1700)"],["grave","重大な","形","Stage3 (1501-1700)"],["fertile","肥えた","形","Stage3 (1501-1700)"],["hostile","反感を持つ","形","Stage3 (1501-1700)"],["indispensable","不可欠な","形","Stage3 (1501-1700)"],["oriented","志向の","形","Stage3 (1501-1700)"],["splendid","すばらしい","形","Stage3 (1501-1700)"],["competent","有能な","形","Stage3 (1501-1700)"],["supreme","最高の","形","Stage3 (1501-1700)"],["straightforward","わかりやすい","形","Stage3 (1501-1700)"],["sacred","聖","形","Stage3 (1501-1700)"],["bold","大胆な","形","Stage3 (1501-1700)"],["uneasy","不安な","形","Stage3 (1501-1700)"],["neat","きちんとした","形","Stage3 (1501-1700)"],["shallow","浅い","形","Stage3 (1501-1700)"],["fake","偽物の","形","Stage3 (1501-1700)"],["superficial","表面的な","形","Stage3 (1501-1700)"],["absurd","ばかげた","形","Stage3 (1501-1700)"],["fragile","壊れやすい","形","Stage3 (1501-1700)"],["respectable","ちゃんとした","形","Stage3 (1501-1700)"],["magnificent","すばらしい","形","Stage3 (1501-1700)"],["infinite","無限の","形","Stage3 (1501-1700)"],["comprehensive","包括的な","形","Stage3 (1501-1700)"],["steep","険しい","形","Stage3 (1501-1700)"],["gross","総","形","Stage3 (1501-1700)"],["subsequent","次に起こる","形","Stage3 (1501-1700)"],["sincere","心からの","形","Stage3 (1501-1700)"],["toxic","有毒な","形","Stage3 (1501-1700)"],["neutral","中立の","形","Stage3 (1501-1700)"],["diligent","勤勉な","形","Stage3 (1501-1700)"],["sore","痛い","形","Stage3 (1501-1700)"],["contaminated","汚染された","形","Stage3 (1501-1700)"],["ambiguous","あいまいな","形","Stage3 (1501-1700)"],["oral","口述の","形","Stage3 (1501-1700)"],["restless","落ち着かない","形","Stage3 (1501-1700)"],["rotten","腐った","形","Stage3 (1501-1700)"],["vigorous","精力的な","形","Stage3 (1501-1700)"],["immense","莫大な","形","Stage3 (1501-1700)"],["metropolitan","大都市の","形","Stage3 (1501-1700)"],["punctual","時間をきっちり守る","形","Stage3 (1501-1700)"],["solitary","孤独な","形","Stage3 (1501-1700)"],["collective","集団","形","Stage3 (1501-1700)"],["diplomatic","外交の","形","Stage3 (1501-1700)"],["nasty","不快な","形","Stage3 (1501-1700)"],["helpless","無力な","形","Stage3 (1501-1700)"],["explicit","明確な、はっきりした","形","Stage3 (1501-1700)"],["bankrupt","破産した","形","Stage3 (1501-1700)"],["eternal","永遠の","形","Stage3 (1501-1700)"],["sole","唯一の","形","Stage3 (1501-1700)"],["sour","すっぱい","形","Stage3 (1501-1700)"],["notable","注目すべき","形","Stage3 (1501-1700)"],["affluent","裕福な","形","Stage3 (1501-1700)"],["naked","裸の","形","Stage3 (1501-1700)"],["vocal","発声","形","Stage3 (1501-1700)"],["feminine","女性の","形","Stage3 (1501-1700)"],["vacant","空いている","形","Stage3 (1501-1700)"],["exotic","外来の","形","Stage3 (1501-1700)"],["rigid","厳格な","形","Stage3 (1501-1700)"],["humid","蒸し暑い","形","Stage3 (1501-1700)"],["outstanding","傑出した","形","Stage3 (1501-1700)"],["addicted","中毒である","形","Stage3 (1501-1700)"],["vulnerable","受けやすい","形","Stage3 (1501-1700)"],["spontaneous","自然に起こる","形","Stage3 (1501-1700)"],["greedy","貪欲な","形","Stage3 (1501-1700)"],["trivial","ささいな","形","Stage3 (1501-1700)"],["per capita","一人当たりの","形","Stage3 (1501-1700)"],["inherent","元から伴う","形","Stage3 (1501-1700)"],["promising","前途有望な","形","Stage3 (1501-1700)"],["physiological","生理的な","形","Stage3 (1501-1700)"],["clinical","臨床","形","Stage3 (1501-1700)"],["chronic","慢性の","形","Stage3 (1501-1700)"],["geological","地質学的な","形","Stage3 (1501-1700)"],["countless","無数の","形","Stage3 (1501-1700)"],["innate","先天的な","形","Stage3 (1501-1700)"],["alert","用心する","形","Stage3 (1501-1700)"],["autonomous","自動運転","形","Stage3 (1501-1700)"],["simultaneously","同時に","副","Stage3 (1501-1700)"],["utterly","まったく","副","Stage3 (1501-1700)"],["drastically","劇的に","副","Stage3 (1501-1700)"],["necessarily","必ずしも","副","Stage3 (1501-1700)"],["thereby","そうすることで","副","Stage3 (1501-1700)"],["frankly","率直に","副","Stage3 (1501-1700)"],["namely","すなわち","副","Stage3 (1501-1700)"],["hence","だから","副","Stage3 (1501-1700)"],["via","経由で","前","Stage3 (1501-1700)"],["owing","のために","前","Stage3 (1501-1700)"],["clarify","明らかにする","動","Stage4 (1701-2027)"],["smash","粉々に砕く","動","Stage4 (1701-2027)"],["mourn","悲しむ","動","Stage4 (1701-2027)"],["summon","呼ぶ","動","Stage4 (1701-2027)"],["shatter","粉々にする","動","Stage4 (1701-2027)"],["linger","残る","動","Stage4 (1701-2027)"],["lament","嘆く","動","Stage4 (1701-2027)"],["endowed","恵まれる","動","Stage4 (1701-2027)"],["rejoice","喜ぶ","動","Stage4 (1701-2027)"],["allocate","配分する","動","Stage4 (1701-2027)"],["slap","ピシャリと打つ","動","Stage4 (1701-2027)"],["contend","主張する","動","Stage4 (1701-2027)"],["swear","誓う","動","Stage4 (1701-2027)"],["discern","識別する","動","Stage4 (1701-2027)"],["degrade","悪化させる","動","Stage4 (1701-2027)"],["erect","築く","動","Stage4 (1701-2027)"],["testify","証言する","動","Stage4 (1701-2027)"],["spur","駆りたてる","動","Stage4 (1701-2027)"],["roam","歩き回る","動","Stage4 (1701-2027)"],["frown","まゆをひそめる","動","Stage4 (1701-2027)"],["lure","呼び込む","動","Stage4 (1701-2027)"],["defy","逆らう","動","Stage4 (1701-2027)"],["stroll","ぶらつく","動","Stage4 (1701-2027)"],["rattle","がたがた鳴らす","動","Stage4 (1701-2027)"],["reconcile","調和させる","動","Stage4 (1701-2027)"],["blur","ぼやかす","動","Stage4 (1701-2027)"],["soothe","なだめる","動","Stage4 (1701-2027)"],["impair","低下させる","動","Stage4 (1701-2027)"],["comply","従う","動","Stage4 (1701-2027)"],["pierce","穴をあける","動","Stage4 (1701-2027)"],["stumble","つまずく","動","Stage4 (1701-2027)"],["hinder","さまたげる","動","Stage4 (1701-2027)"],["mock","あざける","動","Stage4 (1701-2027)"],["embody","具現する","動","Stage4 (1701-2027)"],["stalk","忍び寄る","動","Stage4 (1701-2027)"],["proclaim","宣言する","動","Stage4 (1701-2027)"],["applaud","拍手する","動","Stage4 (1701-2027)"],["inflict","与える","動","Stage4 (1701-2027)"],["merge","合併する","動","Stage4 (1701-2027)"],["evacuated","避難した","動","Stage4 (1701-2027)"],["undone","元に戻る","動","Stage4 (1701-2027)"],["poke","突く","動","Stage4 (1701-2027)"],["haunted","つきまとわれる","動","Stage4 (1701-2027)"],["adhere","固く守る","動","Stage4 (1701-2027)"],["compile","まとめる","動","Stage4 (1701-2027)"],["wither","しぼむ","動","Stage4 (1701-2027)"],["stun","びっくりさせる","動","Stage4 (1701-2027)"],["choke","のどがつまる","動","Stage4 (1701-2027)"],["deteriorate","悪化する","動","Stage4 (1701-2027)"],["dump","捨てる","動","Stage4 (1701-2027)"],["murmur","つぶやく","動","Stage4 (1701-2027)"],["delete","削除する","動","Stage4 (1701-2027)"],["inhibit","阻害する","動","Stage4 (1701-2027)"],["divert","そらす","動","Stage4 (1701-2027)"],["tame","飼いならす","動","Stage4 (1701-2027)"],["reap","手に入れる","動","Stage4 (1701-2027)"],["affirm","断言する","動","Stage4 (1701-2027)"],["immersed","浸る","動","Stage4 (1701-2027)"],["expire","期限が切れる","動","Stage4 (1701-2027)"],["embark","乗り出す","動","Stage4 (1701-2027)"],["vow","誓う","動","Stage4 (1701-2027)"],["foresee","予知する","動","Stage4 (1701-2027)"],["adore","崇拝する","動","Stage4 (1701-2027)"],["yearn","切望する","動","Stage4 (1701-2027)"],["undermine","弱める","動","Stage4 (1701-2027)"],["suck","吸う","動","Stage4 (1701-2027)"],["pledge","誓う","動","Stage4 (1701-2027)"],["intrude","立ち入る","動","Stage4 (1701-2027)"],["sue","訴える","動","Stage4 (1701-2027)"],["distort","歪曲する","動","Stage4 (1701-2027)"],["extinguish","消す","動","Stage4 (1701-2027)"],["preach","説教する","動","Stage4 (1701-2027)"],["curb","抑制する","動","Stage4 (1701-2027)"],["withstand","耐える","動","Stage4 (1701-2027)"],["dip","浸す","動","Stage4 (1701-2027)"],["recite","暗唱する","動","Stage4 (1701-2027)"],["thrust","押し込む","動","Stage4 (1701-2027)"],["plead","嘆願する","動","Stage4 (1701-2027)"],["humiliate","恥をかかせる","動","Stage4 (1701-2027)"],["discharge","放出する","動","Stage4 (1701-2027)"],["condemn","非難する","動","Stage4 (1701-2027)"],["retrieve","検索する","動","Stage4 (1701-2027)"],["shrug","肩をすくめる","動","Stage4 (1701-2027)"],["evoke","呼び起こす","動","Stage4 (1701-2027)"],["fetch","取ってくる","動","Stage4 (1701-2027)"],["flatter","お世辞を言う","動","Stage4 (1701-2027)"],["prose","散文","名","Stage4 (1701-2027)"],["textile","織物","名","Stage4 (1701-2027)"],["timber","材木","名","Stage4 (1701-2027)"],["masterpiece","傑作","名","Stage4 (1701-2027)"],["riot","暴動","名","Stage4 (1701-2027)"],["carriage","車両","名","Stage4 (1701-2027)"],["apparatus","装置","名","Stage4 (1701-2027)"],["fuss","大騒ぎ","名","Stage4 (1701-2027)"],["deficiency","欠乏","名","Stage4 (1701-2027)"],["heir","相続人","名","Stage4 (1701-2027)"],["equator","赤道","名","Stage4 (1701-2027)"],["petroleum","石油","名","Stage4 (1701-2027)"],["witch","魔女","名","Stage4 (1701-2027)"],["vapor","蒸気","名","Stage4 (1701-2027)"],["probe","探査機","名","Stage4 (1701-2027)"],["expertise","専門知識","名","Stage4 (1701-2027)"],["scorn","軽蔑","名","Stage4 (1701-2027)"],["prophet","預言者","名","Stage4 (1701-2027)"],["breeze","そよ風","名","Stage4 (1701-2027)"],["sin","罪","名","Stage4 (1701-2027)"],["surge","急増","名","Stage4 (1701-2027)"],["complement","補うもの","名","Stage4 (1701-2027)"],["queue","列","名","Stage4 (1701-2027)"],["stake","賭け金","名","Stage4 (1701-2027)"],["ambassador","大使","名","Stage4 (1701-2027)"],["jury","陪審員","名","Stage4 (1701-2027)"],["cluster","集団","名","Stage4 (1701-2027)"],["lump","こぶ","名","Stage4 (1701-2027)"],["meadow","牧草地","名","Stage4 (1701-2027)"],["feat","偉業","名","Stage4 (1701-2027)"],["temperament","気質","名","Stage4 (1701-2027)"],["chill","寒気","名","Stage4 (1701-2027)"],["appliance","器具","名","Stage4 (1701-2027)"],["predecessor","前任者","名","Stage4 (1701-2027)"],["entity","存在","名","Stage4 (1701-2027)"],["hospitality","もてなし","名","Stage4 (1701-2027)"],["narrative","話","名","Stage4 (1701-2027)"],["segment","部分、区分","名","Stage4 (1701-2027)"],["catastrophe","大災害","名","Stage4 (1701-2027)"],["monarch","君主、皇帝","名","Stage4 (1701-2027)"],["constraint","制約","名","Stage4 (1701-2027)"],["amendment","改正、修正","名","Stage4 (1701-2027)"],["cosmos","宇宙","名","Stage4 (1701-2027)"],["aisle","通路","名","Stage4 (1701-2027)"],["hierarchy","階級制度","名","Stage4 (1701-2027)"],["toll","通行料","名","Stage4 (1701-2027)"],["transaction","取引","名","Stage4 (1701-2027)"],["burglar","強盗","名","Stage4 (1701-2027)"],["tyranny","圧政","名","Stage4 (1701-2027)"],["parasite","寄生生物","名","Stage4 (1701-2027)"],["intuition","直感","名","Stage4 (1701-2027)"],["communist","共産主義の","名","Stage4 (1701-2027)"],["legacy","遺産","名","Stage4 (1701-2027)"],["vein","静脈","名","Stage4 (1701-2027)"],["discourse","論説","名","Stage4 (1701-2027)"],["dairy","乳製品、酪農","名","Stage4 (1701-2027)"],["artifact","工芸品","名","Stage4 (1701-2027)"],["outlet","はけ口","名","Stage4 (1701-2027)"],["apprehension","不安","名","Stage4 (1701-2027)"],["melancholy","憂うつ","名","Stage4 (1701-2027)"],["novelty","目新しさ","名","Stage4 (1701-2027)"],["specimen","標本","名","Stage4 (1701-2027)"],["hygiene","衛生","名","Stage4 (1701-2027)"],["tactics","戦術","名","Stage4 (1701-2027)"],["monopoly","独占","名","Stage4 (1701-2027)"],["token","印","名","Stage4 (1701-2027)"],["aristocracy","貴族階級","名","Stage4 (1701-2027)"],["revenge","復讐","名","Stage4 (1701-2027)"],["activist","活動家","名","Stage4 (1701-2027)"],["rhetoric","美辞麗句","名","Stage4 (1701-2027)"],["entrepreneur","起業家","名","Stage4 (1701-2027)"],["census","国勢調査","名","Stage4 (1701-2027)"],["verge","瀬戸際","名","Stage4 (1701-2027)"],["advent","出現、到来","名","Stage4 (1701-2027)"],["analogy","類似点","名","Stage4 (1701-2027)"],["irrigation","灌漑","名","Stage4 (1701-2027)"],["coverage","報道","名","Stage4 (1701-2027)"],["cuisine","料理","名","Stage4 (1701-2027)"],["menace","脅威","名","Stage4 (1701-2027)"],["peril","危険","名","Stage4 (1701-2027)"],["limb","手足","名","Stage4 (1701-2027)"],["assault","攻撃","名","Stage4 (1701-2027)"],["hatred","憎しみ","名","Stage4 (1701-2027)"],["autonomy","自主性","名","Stage4 (1701-2027)"],["cram","塾","名","Stage4 (1701-2027)"],["subsidy","補助金","名","Stage4 (1701-2027)"],["empathy","共感","名","Stage4 (1701-2027)"],["slang","俗語","名","Stage4 (1701-2027)"],["posture","姿勢","名","Stage4 (1701-2027)"],["ideology","イデオロギー","名","Stage4 (1701-2027)"],["curse","災いのもと","名","Stage4 (1701-2027)"],["tumor","腫瘍","名","Stage4 (1701-2027)"],["intersection","交差点","名","Stage4 (1701-2027)"],["duration","期間","名","Stage4 (1701-2027)"],["deforestation","森林破壊","名","Stage4 (1701-2027)"],["precaution","用心","名","Stage4 (1701-2027)"],["bunch","ひとたばの","名","Stage4 (1701-2027)"],["shortcoming","欠点","名","Stage4 (1701-2027)"],["aspiration","熱望","名","Stage4 (1701-2027)"],["psychiatrist","精神科医","名","Stage4 (1701-2027)"],["shipping","発送","名","Stage4 (1701-2027)"],["senator","上院議員","名","Stage4 (1701-2027)"],["statesman","政治家","名","Stage4 (1701-2027)"],["subordinate","部下","名","Stage4 (1701-2027)"],["vacuum","空白","名","Stage4 (1701-2027)"],["quest","探究","名","Stage4 (1701-2027)"],["meditation","瞑想","名","Stage4 (1701-2027)"],["subscriber","加入者","名","Stage4 (1701-2027)"],["riddle","謎","名","Stage4 (1701-2027)"],["rag","ぼろ","名","Stage4 (1701-2027)"],["rust","さび","名","Stage4 (1701-2027)"],["sanitation","衛生","名","Stage4 (1701-2027)"],["midst","まっただ中","名","Stage4 (1701-2027)"],["mischief","いたずら","名","Stage4 (1701-2027)"],["proficiency","検定","名","Stage4 (1701-2027)"],["recollection","記憶","名","Stage4 (1701-2027)"],["latitude","緯","名","Stage4 (1701-2027)"],["friction","摩擦","名","Stage4 (1701-2027)"],["botanist","植物学者","名","Stage4 (1701-2027)"],["heredity","遺伝","名","Stage4 (1701-2027)"],["contempt","軽蔑","名","Stage4 (1701-2027)"],["anatomy","構造","名","Stage4 (1701-2027)"],["integrity","誠実","名","Stage4 (1701-2027)"],["cargo","貨物","名","Stage4 (1701-2027)"],["bribe","わいろ","名","Stage4 (1701-2027)"],["eruption","噴火","名","Stage4 (1701-2027)"],["funeral","葬式","名","Stage4 (1701-2027)"],["deficit","赤字","名","Stage4 (1701-2027)"],["bulk","大部分","名","Stage4 (1701-2027)"],["millionaire","百万長者","名","Stage4 (1701-2027)"],["ash","灰","名","Stage4 (1701-2027)"],["realm","領域","名","Stage4 (1701-2027)"],["plantation","農園","名","Stage4 (1701-2027)"],["plow","すき","名","Stage4 (1701-2027)"],["vending","販売","名","Stage4 (1701-2027)"],["orphan","孤児","名","Stage4 (1701-2027)"],["neuron","神経細胞","名","Stage4 (1701-2027)"],["vegetation","植生","名","Stage4 (1701-2027)"],["warrior","戦士","名","Stage4 (1701-2027)"],["mutation","突然変異","名","Stage4 (1701-2027)"],["sewage","下水","名","Stage4 (1701-2027)"],["paradigm","理論的枠組","名","Stage4 (1701-2027)"],["protocol","議定書","名","Stage4 (1701-2027)"],["skyscraper","高層ビル","名","Stage4 (1701-2027)"],["accord","一致","名","Stage4 (1701-2027)"],["bureaucrat","官僚","名","Stage4 (1701-2027)"],["array","多彩","名","Stage4 (1701-2027)"],["clash","衝突","名","Stage4 (1701-2027)"],["torture","拷問","名","Stage4 (1701-2027)"],["reign","統治","名","Stage4 (1701-2027)"],["thesis","論文","名","Stage4 (1701-2027)"],["digit","桁","名","Stage4 (1701-2027)"],["agenda","課題","名","Stage4 (1701-2027)"],["onset","発症","名","Stage4 (1701-2027)"],["peasant","小作農","名","Stage4 (1701-2027)"],["ultraviolet","紫外","名","Stage4 (1701-2027)"],["renowned","有名な","形","Stage4 (1701-2027)"],["transparent","透き通った","形","Stage4 (1701-2027)"],["dim","薄暗い","形","Stage4 (1701-2027)"],["legitimate","正当な","形","Stage4 (1701-2027)"],["adverse","悪","形","Stage4 (1701-2027)"],["swift","すばやい","形","Stage4 (1701-2027)"],["naive","世間知らずの","形","Stage4 (1701-2027)"],["dumb","ばか","形","Stage4 (1701-2027)"],["gloomy","暗い","形","Stage4 (1701-2027)"],["furious","激怒した","形","Stage4 (1701-2027)"],["earnest","まじめな","形","Stage4 (1701-2027)"],["terrific","すばらしい","形","Stage4 (1701-2027)"],["vertical","垂直な","形","Stage4 (1701-2027)"],["wicked","邪悪な","形","Stage4 (1701-2027)"],["subjective","主観的な","形","Stage4 (1701-2027)"],["enlightened","進んだ考えの","形","Stage4 (1701-2027)"],["authentic","本物の","形","Stage4 (1701-2027)"],["brutal","残忍な","形","Stage4 (1701-2027)"],["dizzy","めまい","形","Stage4 (1701-2027)"],["sheer","まったくの","形","Stage4 (1701-2027)"],["naughty","いたずらな","形","Stage4 (1701-2027)"],["damp","湿った","形","Stage4 (1701-2027)"],["static","静的な","形","Stage4 (1701-2027)"],["doomed","運命にある","形","Stage4 (1701-2027)"],["respiratory","呼吸器に関する、呼吸の","形","Stage4 (1701-2027)"],["innumerable","無数の","形","Stage4 (1701-2027)"],["clumsy","不器用な","形","Stage4 (1701-2027)"],["aesthetic","美的","形","Stage4 (1701-2027)"],["obsessed","とりつかれている","形","Stage4 (1701-2027)"],["detached","切り離された","形","Stage4 (1701-2027)"],["wrecked","難破した","形","Stage4 (1701-2027)"],["reckless","無謀な","形","Stage4 (1701-2027)"],["arrogant","傲慢な","形","Stage4 (1701-2027)"],["preoccupied","頭がいっぱいだ","形","Stage4 (1701-2027)"],["gigantic","巨大な","形","Stage4 (1701-2027)"],["conspicuous","顕著な","形","Stage4 (1701-2027)"],["slender","すらりとした","形","Stage4 (1701-2027)"],["manifest","明らかな","形","Stage4 (1701-2027)"],["tidy","きちんと","形","Stage4 (1701-2027)"],["skeptical","懐疑的な","形","Stage4 (1701-2027)"],["notorious","悪名高い","形","Stage4 (1701-2027)"],["anonymous","匿名の","形","Stage4 (1701-2027)"],["monotonous","単調な","形","Stage4 (1701-2027)"],["ample","豊富に","形","Stage4 (1701-2027)"],["trim","こぎれいな","形","Stage4 (1701-2027)"],["savage","野蛮な","形","Stage4 (1701-2027)"],["coherent","一貫した","形","Stage4 (1701-2027)"],["eloquent","雄弁な","形","Stage4 (1701-2027)"],["foul","不快な","形","Stage4 (1701-2027)"],["juvenile","青少年の","形","Stage4 (1701-2027)"],["compulsory","義務的な","形","Stage4 (1701-2027)"],["prone","やすい","形","Stage4 (1701-2027)"],["arbitrary","勝手な","形","Stage4 (1701-2027)"],["ingenious","独創的な","形","Stage4 (1701-2027)"],["divine","神聖なる","形","Stage4 (1701-2027)"],["tender","やさしい","形","Stage4 (1701-2027)"],["outraged","憤慨している","形","Stage4 (1701-2027)"],["intrinsic","本来の","形","Stage4 (1701-2027)"],["paralyzed","麻痺している","形","Stage4 (1701-2027)"],["compatible","適合する","形","Stage4 (1701-2027)"],["patriotic","愛国的な","形","Stage4 (1701-2027)"],["eminent","名高い","形","Stage4 (1701-2027)"],["potent","強力な","形","Stage4 (1701-2027)"],["insane","正気を失っている","形","Stage4 (1701-2027)"],["staple","主要な","形","Stage4 (1701-2027)"],["secondhand","間接","形","Stage4 (1701-2027)"],["indigenous","先住","形","Stage4 (1701-2027)"],["utmost","最も","形","Stage4 (1701-2027)"],["integral","不可欠な","形","Stage4 (1701-2027)"],["intricate","複雑な","形","Stage4 (1701-2027)"],["demographics","人口統計の","形","Stage4 (1701-2027)"],["mighty","強力な","形","Stage4 (1701-2027)"],["intact","無傷の","形","Stage4 (1701-2027)"],["intent","決意をしている","形","Stage4 (1701-2027)"],["intriguing","興味深い","形","Stage4 (1701-2027)"],["merry","陽気な","形","Stage4 (1701-2027)"],["perpetual","永続する","形","Stage4 (1701-2027)"],["spinal","脊椎の","形","Stage4 (1701-2027)"],["susceptible","かかりやすい","形","Stage4 (1701-2027)"],["mandatory","義務的な","形","Stage4 (1701-2027)"],["upright","まっすぐに","形","Stage4 (1701-2027)"],["abruptly","不意に","副","Stage4 (1701-2027)"],["conversely","逆に","副","Stage4 (1701-2027)"],["predominantly","主に","副","Stage4 (1701-2027)"],["lest","～しないように","接","Stage4 (1701-2027)"]];
+      const DEFAULT_WORDS = COMPACT_WORDS.map((row, idx) => ({
+        id: 'w_' + String(idx + 1).padStart(4, '0'),
+        word: row[0],
+        meaning: row[1],
+        pos: row[2],
+        tag: row[3],
+        note: ''
+      }));
+
+      const STORAGE_KEY = 'vocab_master_v2';
+
+      // ==========================================
+      // 2. State & Persistence (Safe localStorage)
+      // ==========================================
+      function createDefaultState() {
+        return {
+          version: 1,
+          words: DEFAULT_WORDS.map(w => ({ ...w })),
+          reviewMap: {}, // { [wordId]: { addedAt: number } }
+          stats: {},     // { [wordId]: { attempts: number, correct: number, wrongCount: number, lastStudiedAt: number } }
+          quizSession: null, // active quiz progress
+          prefs: {
+            showPosInQuiz: true
+          }
+        };
+      }
+
+      let state = loadState();
+
+      // Ephemeral UI State
+      const ui = {
+        tab: 'home', // 'home' | 'quiz' | 'quizResult' | 'flashcard' | 'review' | 'manage'
+        homeTarget: 'all', // 'all' | 'tag' | 'unstudied' | 'review'
+        homeTag: '',
+        homeCount: 10, // 10 | 20 | 50 | 0 (0 = all)
+        lastResult: null,
+
+        // Flashcard UI state
+        fcTarget: 'all',
+        fcTag: '',
+        fcShuffle: false,
+        fcDeck: [],
+        fcIndex: 0,
+        fcFlipped: false,
+
+        // Review UI state
+        reviewSubTab: 'list', // 'list' | 'browse'
+        reviewSort: 'wrongDesc', // 'wrongDesc' | 'addedDesc' | 'alpha'
+        reviewBrowseQuery: '',
+        reviewBrowseTag: '',
+        reviewBrowseLimit: 50,
+        geminiCopyMode: 'all', // 'all' | 'random20' | 'random10' | 'topWrong20'
+        showGeminiPreview: false,
+
+        // Manage UI state
+        manageSubTab: 'list', // 'list' | 'bulk' | 'backup'
+        manageQuery: '',
+        manageTag: '',
+        manageLimit: 50,
+        bulkFormat: 'csv', // 'csv' | 'json'
+        bulkDuplicate: 'skip', // 'skip' | 'overwrite'
+        bulkText: ''
+      };
+
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.words)) return createDefaultState();
+          return {
+            version: 1,
+            words: parsed.words,
+            reviewMap: parsed.reviewMap && typeof parsed.reviewMap === 'object' ? parsed.reviewMap : {},
+            stats: parsed.stats && typeof parsed.stats === 'object' ? parsed.stats : {},
+            quizSession: parsed.quizSession || null,
+            prefs: {
+              showPosInQuiz: parsed.prefs && typeof parsed.prefs.showPosInQuiz === 'boolean' ? parsed.prefs.showPosInQuiz : true
+            }
+          };
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Storage blocked or quota exceeded; keep running in memory
+        }
+      }
+
+      // ==========================================
+      // 3. Utilities (Audio, Toast, Clipboard, Modal, Helpers)
+      // ==========================================
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function generateId() {
+        return 'w_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function getWordById(id) {
+        return state.words.find(w => w.id === id) || null;
+      }
+
+      function getAllTags() {
+        const list = [];
+        const seen = new Set();
+        state.words.forEach(w => {
+          const t = (w.tag || '').trim();
+          if (t && !seen.has(t)) {
+            seen.add(t);
+            list.push(t);
+          }
+        });
+        return list;
+      }
+
+      function matchesTagFilter(wordObj, tagFilter) {
+        if (!tagFilter) return true;
+        const t = (wordObj.tag || '').trim();
+        if (tagFilter === '__STAGE1_2__') {
+          return t.startsWith('Stage1') || t.startsWith('Stage2');
+        }
+        return t === tagFilter;
+      }
+
+      function isInReview(wordId) {
+        return Boolean(state.reviewMap[wordId]);
+      }
+
+      function getWrongCount(wordId) {
+        return (state.stats[wordId] && state.stats[wordId].wrongCount) || 0;
+      }
+
+      function getAttempts(wordId) {
+        return (state.stats[wordId] && state.stats[wordId].attempts) || 0;
+      }
+
+      function getReviewWords() {
+        return state.words.filter(w => Boolean(state.reviewMap[w.id]));
+      }
+
+      function addToReview(wordId) {
+        if (!state.reviewMap[wordId]) {
+          state.reviewMap[wordId] = { addedAt: Date.now() };
+        }
+      }
+
+      function removeFromReview(wordId) {
+        delete state.reviewMap[wordId];
+      }
+
+      function toggleReview(wordId) {
+        if (isInReview(wordId)) {
+          removeFromReview(wordId);
+          saveState();
+          return false;
+        } else {
+          addToReview(wordId);
+          saveState();
+          return true;
+        }
+      }
+
+      function showToast(msg, type) {
+        const wrap = document.getElementById('toast-wrap');
+        const el = document.createElement('div');
+        el.className = 'toast' + (type ? ' ' + type : '');
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 2300);
+      }
+
+      function speakWord(text, btnEl) {
+        if (!text) return;
+        try {
+          if (typeof window === 'undefined' || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+            showToast('このブラウザでは音声再生に対応していません', 'error');
+            return;
+          }
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'en-US';
+          utter.rate = 0.95;
+          if (btnEl) {
+            btnEl.classList.add('speaking');
+            utter.onend = () => btnEl.classList.remove('speaking');
+            utter.onerror = () => btnEl.classList.remove('speaking');
+          }
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          if (btnEl) btnEl.classList.remove('speaking');
+          showToast('音声再生を開始できませんでした', 'error');
+        }
+      }
+
+      function copyToClipboard(text, successMsg) {
+        const fallback = () => {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (ok) {
+              showToast(successMsg || 'クリップボードにコピーしました', 'success');
+            } else {
+              showToast('コピーに失敗しました', 'error');
+            }
+          } catch (err) {
+            showToast('コピーに失敗しました', 'error');
+          }
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast(successMsg || 'クリップボードにコピーしました', 'success'))
+            .catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      // In-page Modal
+      const modalBackdrop = document.getElementById('modal-backdrop');
+      const modalPanel = document.getElementById('modal-panel');
+
+      function openModal(html, onBind) {
+        modalPanel.innerHTML = html;
+        modalBackdrop.classList.remove('hidden');
+        if (onBind) onBind(modalPanel);
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.add('hidden');
+        modalPanel.innerHTML = '';
+      }
+
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      function openConfirmModal({ title, message, confirmLabel, danger, onConfirm }) {
+        openModal(`
+          <h3 class="modal-title">${escapeHtml(title)}</h3>
+          <p class="helper-text" style="font-size:14px; color:var(--text-sub); margin:0;">${escapeHtml(message)}</p>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline flex-1" data-modal-cancel>キャンセル</button>
+            <button type="button" class="btn ${danger ? 'btn-danger' : 'btn-primary'} flex-1" data-modal-ok>${escapeHtml(confirmLabel || '実行する')}</button>
+          </div>
+        `, (panel) => {
+          panel.querySelector('[data-modal-cancel]').addEventListener('click', closeModal);
+          panel.querySelector('[data-modal-ok]').addEventListener('click', () => {
+            closeModal();
+            onConfirm();
+          });
+        });
+      }
+
+      const ICON_AUDIO = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+      const ICON_STAR_FILLED = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+      const ICON_STAR_OUTLINE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+      const ICON_EDIT = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
+      const ICON_TRASH = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
+
+      // ==========================================
+      // 4. Quiz Logic (Hidden 4-Choice + Same-POS Dummy Generation)
+      // ==========================================
+      function generateChoices(targetWord) {
+        const others = state.words.filter(w => w.id !== targetWord.id && w.meaning.trim() !== targetWord.meaning.trim());
+        const samePos = others.filter(w => w.pos && targetWord.pos && w.pos.trim() === targetWord.pos.trim());
+        const diffPos = others.filter(w => !(w.pos && targetWord.pos && w.pos.trim() === targetWord.pos.trim()));
+
+        const picked = [];
+        const seenMeanings = new Set([targetWord.meaning.trim()]);
+
+        const pullFrom = (pool) => {
+          const shuffled = shuffleArray(pool);
+          for (const item of shuffled) {
+            if (picked.length >= 3) break;
+            const m = item.meaning.trim();
+            if (!seenMeanings.has(m)) {
+              seenMeanings.add(m);
+              picked.push({ wordId: item.id, meaning: item.meaning, isCorrect: false });
+            }
+          }
+        };
+
+        // Prioritize same POS when enough candidates exist
+        pullFrom(samePos);
+        if (picked.length < 3) {
+          pullFrom(diffPos);
+        }
+
+        const allChoices = [
+          { wordId: targetWord.id, meaning: targetWord.meaning, isCorrect: true },
+          ...picked
+        ];
+        return shuffleArray(allChoices);
+      }
+
+      function getTargetPool(target, tag) {
+        if (target === 'all') return state.words.slice();
+        if (target === 'tag') return state.words.filter(w => matchesTagFilter(w, tag));
+        if (target === 'review') return getReviewWords();
+        if (target === 'unstudied') {
+          const unstudied = state.words.filter(w => getAttempts(w.id) === 0);
+          const studied = state.words.filter(w => getAttempts(w.id) > 0);
+          return [...shuffleArray(unstudied), ...shuffleArray(studied)];
+        }
+        return state.words.slice();
+      }
+
+      function startQuiz(target, tag, count, customWordIds) {
+        let queueIds = [];
+        let targetLabel = '';
+
+        if (Array.isArray(customWordIds) && customWordIds.length > 0) {
+          queueIds = shuffleArray(customWordIds);
+          targetLabel = '間違えた問題の復習';
+        } else {
+          let pool = getTargetPool(target, tag);
+          if (pool.length === 0) {
+            showToast('出題対象の単語がありません', 'error');
+            return;
+          }
+          if (target !== 'unstudied') {
+            pool = shuffleArray(pool);
+          }
+          const limit = count === 0 ? pool.length : Math.min(count, pool.length);
+          queueIds = pool.slice(0, limit).map(w => w.id);
+
+          const labelMap = {
+            all: '全単語',
+            tag: tag === '__STAGE1_2__' ? 'Stage1-2 (1-1200)' : `タグ: ${tag}`,
+            unstudied: '未出題優先',
+            review: '復習リストのみ'
+          };
+          targetLabel = labelMap[target] || '全単語';
+        }
+
+        const firstWord = getWordById(queueIds[0]);
+        state.quizSession = {
+          targetLabel,
+          queue: queueIds,
+          currentIndex: 0,
+          results: [],
+          currentChoices: generateChoices(firstWord),
+          revealed: false,
+          answered: false,
+          selectedIdx: null,
+          choseDontKnow: false,
+          isCorrect: false,
+          startedAt: Date.now()
+        };
+        saveState();
+        ui.tab = 'quiz';
+        render();
+      }
+
+      function resumeQuiz() {
+        const s = state.quizSession;
+        if (!s || !Array.isArray(s.queue) || s.currentIndex >= s.queue.length) {
+          state.quizSession = null;
+          saveState();
+          render();
+          return;
+        }
+        // Ensure current word still exists (in case deleted)
+        while (s.currentIndex < s.queue.length && !getWordById(s.queue[s.currentIndex])) {
+          s.currentIndex++;
+        }
+        if (s.currentIndex >= s.queue.length) {
+          state.quizSession = null;
+          saveState();
+          showToast('前回の演習データは完了済みでした');
+          render();
+          return;
+        }
+        if (!s.currentChoices || s.currentChoices.length === 0) {
+          s.currentChoices = generateChoices(getWordById(s.queue[s.currentIndex]));
+        }
+        saveState();
+        ui.tab = 'quiz';
+        render();
+      }
+
+      function recordAnswer(wordId, isCorrect, choseDontKnow, selectedIdx) {
+        const s = state.quizSession;
+        if (!s || s.answered) return;
+
+        s.answered = true;
+        s.revealed = true;
+        s.isCorrect = isCorrect;
+        s.choseDontKnow = Boolean(choseDontKnow);
+        s.selectedIdx = selectedIdx;
+
+        // Update stats
+        if (!state.stats[wordId]) {
+          state.stats[wordId] = { attempts: 0, correct: 0, wrongCount: 0, lastStudiedAt: 0 };
+        }
+        state.stats[wordId].attempts += 1;
+        state.stats[wordId].lastStudiedAt = Date.now();
+        if (isCorrect) {
+          state.stats[wordId].correct += 1;
+        } else {
+          state.stats[wordId].wrongCount += 1;
+          addToReview(wordId); // Auto-add to review list on wrong or "Don't know"
+        }
+
+        s.results.push({
+          wordId,
+          isCorrect,
+          choseDontKnow: Boolean(choseDontKnow)
+        });
+
+        saveState();
+        render();
+      }
+
+      function nextQuizQuestion() {
+        const s = state.quizSession;
+        if (!s) return;
+        s.currentIndex += 1;
+
+        while (s.currentIndex < s.queue.length && !getWordById(s.queue[s.currentIndex])) {
+          s.currentIndex++;
+        }
+
+        if (s.currentIndex >= s.queue.length) {
+          ui.lastResult = {
+            targetLabel: s.targetLabel,
+            results: s.results.slice()
+          };
+          state.quizSession = null;
+          saveState();
+          ui.tab = 'quizResult';
+          render();
+          return;
+        }
+
+        const nextWord = getWordById(s.queue[s.currentIndex]);
+        s.currentChoices = generateChoices(nextWord);
+        s.revealed = false;
+        s.answered = false;
+        s.selectedIdx = null;
+        s.choseDontKnow = false;
+        s.isCorrect = false;
+        saveState();
+        render();
+      }
+
+      // ==========================================
+      // 5. Flashcard Logic
+      // ==========================================
+      function rebuildFlashcardDeck(resetIndex) {
+        let pool = [];
+        if (ui.fcTarget === 'all') {
+          pool = state.words.slice();
+        } else if (ui.fcTarget === 'tag') {
+          const tags = getAllTags();
+          if (!ui.fcTag || (ui.fcTag !== '__STAGE1_2__' && !tags.includes(ui.fcTag))) ui.fcTag = tags[0] || '';
+          pool = state.words.filter(w => matchesTagFilter(w, ui.fcTag));
+        } else if (ui.fcTarget === 'review') {
+          pool = getReviewWords();
+        }
+
+        if (ui.fcShuffle) {
+          pool = shuffleArray(pool);
+        }
+
+        ui.fcDeck = pool.map(w => w.id);
+        if (resetIndex || ui.fcIndex >= ui.fcDeck.length) {
+          ui.fcIndex = 0;
+        }
+        ui.fcFlipped = false;
+      }
+
+      function fcStep(delta) {
+        if (ui.fcDeck.length === 0) return;
+        ui.fcIndex = (ui.fcIndex + delta + ui.fcDeck.length) % ui.fcDeck.length;
+        ui.fcFlipped = false;
+        render();
+      }
+
+      // ==========================================
+      // 6. Gemini Descriptive Test Prompt Generator
+      // ==========================================
+      function buildGeminiPrompt(mode) {
+        const reviewWords = getReviewWords();
+        if (reviewWords.length === 0) return '';
+
+        let selected = reviewWords.slice();
+        if (mode === 'random20') {
+          selected = shuffleArray(selected).slice(0, 20);
+        } else if (mode === 'random10') {
+          selected = shuffleArray(selected).slice(0, 10);
+        } else if (mode === 'topWrong20') {
+          selected = selected
+            .sort((a, b) => getWrongCount(b.id) - getWrongCount(a.id))
+            .slice(0, 20);
+        }
+
+        const lines = selected.map((w, idx) => {
+          const posStr = w.pos ? ` (${w.pos})` : '';
+          return `${idx + 1}. ${w.word}${posStr} / 基準訳: ${w.meaning}`;
+        });
+
+        return [
+          '以下の復習リストの英単語を使って、英→日の記述テストを出題してください。',
+          '【ルール】',
+          '・最初は日本語訳を伏せて、英単語（＋品詞）だけを番号付きで出題してください。',
+          '・私が日本語で回答したら、長文読解に支障がないニュアンスであれば厳しすぎず正解扱いにして採点してください。',
+          '・最後に間違えた単語と覚え方のポイントをまとめてください。',
+          '',
+          '【対象単語リスト】',
+          ...lines
+        ].join('\n');
+      }
+
+      // ==========================================
+      // 7. Bulk Import Parser (CSV/TSV & JSON)
+      // ==========================================
+      function parseDelimitedLine(line, delimiter) {
+        const fields = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (inQuotes) {
+            if (ch === '"') {
+              if (line[i + 1] === '"') {
+                cur += '"';
+                i++;
+              } else {
+                inQuotes = false;
+              }
+            } else {
+              cur += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === delimiter) {
+              fields.push(cur.trim());
+              cur = '';
+            } else {
+              cur += ch;
+            }
+          }
+        }
+        fields.push(cur.trim());
+        return fields;
+      }
+
+      function parseBulkInput(rawText, format) {
+        const trimmed = (rawText || '').trim();
+        if (!trimmed) return { items: [], error: 'テキストを入力してください。' };
+
+        if (format === 'json') {
+          try {
+            const parsed = JSON.parse(trimmed);
+            const arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.words) ? parsed.words : null);
+            if (!arr) return { items: [], error: 'JSONは単語オブジェクトの配列形式で入力してください。' };
+            const items = [];
+            for (const row of arr) {
+              if (row && typeof row.word === 'string' && row.word.trim() && typeof row.meaning === 'string' && row.meaning.trim()) {
+                items.push({
+                  word: row.word.trim(),
+                  meaning: row.meaning.trim(),
+                  pos: (row.pos || '').toString().trim(),
+                  tag: (row.tag || '').toString().trim(),
+                  note: (row.note || '').toString().trim()
+                });
+              }
+            }
+            if (items.length === 0) return { items: [], error: '有効な単語データ（word と meaning）が見つかりませんでした。' };
+            return { items, error: null };
+          } catch (e) {
+            return { items: [], error: 'JSONの構文エラーです。カンマやカッコを確認してください。' };
+          }
+        } else {
+          const lines = trimmed.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          const items = [];
+          for (const line of lines) {
+            // Skip obvious header line
+            if (/^(英単語|word)[\t,]/i.test(line)) continue;
+            const delimiter = line.includes('\t') ? '\t' : ',';
+            const cols = parseDelimitedLine(line, delimiter);
+            if (cols.length >= 2 && cols[0] && cols[1]) {
+              items.push({
+                word: cols[0],
+                meaning: cols[1],
+                pos: cols[2] || '',
+                tag: cols[3] || '',
+                note: cols.slice(4).join(delimiter === ',' ? ', ' : ' ')
+              });
+            }
+          }
+          if (items.length === 0) {
+            return { items: [], error: '「英単語, 意味」の形式で1行以上入力してください（タブ区切り対応）。' };
+          }
+          return { items, error: null };
+        }
+      }
+
+      function executeBulkImport(items, duplicateMode) {
+        let added = 0;
+        let updated = 0;
+        let skipped = 0;
+
+        const existingByLower = new Map();
+        state.words.forEach(w => existingByLower.set(w.word.trim().toLowerCase(), w));
+
+        for (const item of items) {
+          const key = item.word.trim().toLowerCase();
+          const existing = existingByLower.get(key);
+          if (existing) {
+            if (duplicateMode === 'overwrite') {
+              existing.word = item.word;
+              existing.meaning = item.meaning;
+              existing.pos = item.pos;
+              existing.tag = item.tag;
+              existing.note = item.note;
+              updated++;
+            } else {
+              skipped++;
+            }
+          } else {
+            const newWord = {
+              id: generateId(),
+              word: item.word,
+              meaning: item.meaning,
+              pos: item.pos,
+              tag: item.tag,
+              note: item.note
+            };
+            state.words.push(newWord);
+            existingByLower.set(key, newWord);
+            added++;
+          }
+        }
+
+        saveState();
+        return { added, updated, skipped };
+      }
+
+      // ==========================================
+      // 8. Render Views
+      // ==========================================
+      const mainEl = document.getElementById('app-main');
+      const bottomNavEl = document.getElementById('bottom-nav');
+      const headerRightEl = document.getElementById('header-right');
+      const reviewBadgeEl = document.getElementById('nav-review-badge');
+
+      function updateNavUI() {
+        const reviewCount = getReviewWords().length;
+        if (reviewCount > 0) {
+          reviewBadgeEl.textContent = reviewCount > 99 ? '99+' : String(reviewCount);
+          reviewBadgeEl.classList.remove('hidden');
+        } else {
+          reviewBadgeEl.classList.add('hidden');
+        }
+
+        const hideNav = ui.tab === 'quiz';
+        bottomNavEl.classList.toggle('hidden', hideNav);
+        mainEl.classList.toggle('quiz-active', hideNav);
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const targetTab = btn.getAttribute('data-tab');
+          const isActive = (ui.tab === targetTab) || (ui.tab === 'quizResult' && targetTab === 'home');
+          btn.classList.toggle('active', isActive);
+        });
+
+        headerRightEl.innerHTML = '';
+        if (ui.tab === 'quiz' && state.quizSession) {
+          const posOn = state.prefs.showPosInQuiz;
+          headerRightEl.innerHTML = `
+            <button type="button" class="toggle-pill ${posOn ? 'on' : ''}" id="btn-toggle-pos">品詞: ${posOn ? 'ON' : 'OFF'}</button>
+          `;
+          headerRightEl.querySelector('#btn-toggle-pos').addEventListener('click', () => {
+            state.prefs.showPosInQuiz = !state.prefs.showPosInQuiz;
+            saveState();
+            render();
+          });
+        }
+      }
+
+      function render() {
+        updateNavUI();
+        if (ui.tab === 'home') renderHome();
+        else if (ui.tab === 'quiz') renderQuiz();
+        else if (ui.tab === 'quizResult') renderQuizResult();
+        else if (ui.tab === 'flashcard') renderFlashcard();
+        else if (ui.tab === 'review') renderReview();
+        else if (ui.tab === 'manage') renderManage();
+      }
+
+      // ---------- HOME VIEW ----------
+      function renderHome() {
+        const tags = getAllTags();
+        if (!ui.homeTag || (ui.homeTag !== '__STAGE1_2__' && !tags.includes(ui.homeTag))) ui.homeTag = tags.some(t => t.startsWith('Stage1')) && tags.some(t => t.startsWith('Stage2')) ? '__STAGE1_2__' : (tags[0] || '');
+
+        const totalCount = state.words.length;
+        const unstudiedCount = state.words.filter(w => getAttempts(w.id) === 0).length;
+        const reviewCount = getReviewWords().length;
+
+        const hasResume = state.quizSession && Array.isArray(state.quizSession.queue) && state.quizSession.currentIndex < state.quizSession.queue.length;
+        const resumeHtml = hasResume ? `
+          <div class="resume-card">
+            <div class="resume-top">
+              <div>
+                <div class="resume-title">前回の続きから再開できます</div>
+                <div class="resume-meta">${escapeHtml(state.quizSession.targetLabel)} ・ 第 ${state.quizSession.currentIndex + 1} / ${state.quizSession.queue.length} 問目</div>
+              </div>
+              <span class="badge" style="background:rgba(255,255,255,0.2); color:#fff;">途中保存済</span>
+            </div>
+            <div class="resume-actions">
+              <button type="button" class="btn-resume-go" id="btn-resume-quiz">続きから再開する →</button>
+              <button type="button" class="btn-resume-discard" id="btn-discard-quiz">破棄</button>
+            </div>
+          </div>
+        ` : '';
+
+        const poolCount = getTargetPool(ui.homeTarget, ui.homeTag).length;
+        const actualCount = ui.homeCount === 0 ? poolCount : Math.min(ui.homeCount, poolCount);
+
+        mainEl.innerHTML = `
+          ${resumeHtml}
+
+          <div class="kpi-strip">
+            <div class="kpi-box">
+              <div class="kpi-num">${totalCount}</div>
+              <div class="kpi-label">登録単語</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-num accent">${unstudiedCount}</div>
+              <div class="kpi-label">未出題</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-num amber">${reviewCount}</div>
+              <div class="kpi-label">復習リスト</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-label">
+              <span>1. 出題対象を選ぶ</span>
+              <span>対象: ${poolCount}語</span>
+            </div>
+            <div class="chip-grid" id="home-target-grid">
+              <button type="button" class="chip-btn ${ui.homeTarget === 'all' ? 'selected' : ''}" data-target="all">
+                <span>全単語</span>
+                <span class="chip-sub">${totalCount}語</span>
+              </button>
+              <button type="button" class="chip-btn ${ui.homeTarget === 'unstudied' ? 'selected' : ''}" data-target="unstudied">
+                <span>未出題優先</span>
+                <span class="chip-sub">未出題 ${unstudiedCount}語</span>
+              </button>
+              <button type="button" class="chip-btn ${ui.homeTarget === 'tag' ? 'selected' : ''}" data-target="tag" ${tags.length === 0 ? 'disabled' : ''}>
+                <span>範囲・タグ別</span>
+                <span class="chip-sub">${tags.length}種類</span>
+              </button>
+              <button type="button" class="chip-btn ${ui.homeTarget === 'review' ? 'selected' : ''}" data-target="review">
+                <span>復習リストのみ</span>
+                <span class="chip-sub">${reviewCount}語</span>
+              </button>
+            </div>
+
+            ${ui.homeTarget === 'tag' && tags.length > 0 ? `
+              <div style="margin-top:12px;">
+                <label class="form-label" for="home-tag-select" style="display:block; margin-bottom:6px;">出題するタグを選択</label>
+                <select id="home-tag-select" class="select">
+                  ${tags.some(t => t.startsWith('Stage1')) && tags.some(t => t.startsWith('Stage2')) ? `<option value="__STAGE1_2__" ${ui.homeTag === '__STAGE1_2__' ? 'selected' : ''}>Stage1-2 全体 (1-1200) (${state.words.filter(w => matchesTagFilter(w, '__STAGE1_2__')).length}語)</option>` : ''}
+                  ${tags.map(t => {
+                    const cnt = state.words.filter(w => (w.tag || '').trim() === t).length;
+                    return `<option value="${escapeHtml(t)}" ${ui.homeTag === t ? 'selected' : ''}>${escapeHtml(t)} (${cnt}語)</option>`;
+                  }).join('')}
+                </select>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="card">
+            <div class="section-label"><span>2. 出題数を選ぶ</span></div>
+            <div class="chip-grid-4" id="home-count-grid">
+              ${[10, 20, 50, 0].map(n => `
+                <button type="button" class="chip-btn ${ui.homeCount === n ? 'selected' : ''}" data-count="${n}">
+                  <span>${n === 0 ? '全問' : n + '問'}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-block" id="btn-start-quiz" style="min-height:56px; font-size:16.5px; border-radius:16px;" ${poolCount === 0 ? 'disabled' : ''}>
+            ${poolCount === 0 ? '対象の単語がありません' : `隠れ4択クイズを開始（${actualCount}問）`}
+          </button>
+
+          <p class="helper-text" style="text-align:center; margin:0;">
+            最初に英単語のみ表示され、自分で意味を思い浮かべてから4択を開けます。
+          </p>
+        `;
+
+        if (hasResume) {
+          document.getElementById('btn-resume-quiz').addEventListener('click', resumeQuiz);
+          document.getElementById('btn-discard-quiz').addEventListener('click', () => {
+            openConfirmModal({
+              title: '途中経過を破棄しますか？',
+              message: '中断しているクイズの進行状況を削除します（これまでの復習リストや学習履歴は残ります）。',
+              confirmLabel: '破棄する',
+              danger: true,
+              onConfirm: () => {
+                state.quizSession = null;
+                saveState();
+                showToast('途中経過を破棄しました');
+                render();
+              }
+            });
+          });
+        }
+
+        document.querySelectorAll('#home-target-grid [data-target]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ui.homeTarget = btn.getAttribute('data-target');
+            render();
+          });
+        });
+
+        const tagSelect = document.getElementById('home-tag-select');
+        if (tagSelect) {
+          tagSelect.addEventListener('change', (e) => {
+            ui.homeTag = e.target.value;
+            render();
+          });
+        }
+
+        document.querySelectorAll('#home-count-grid [data-count]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ui.homeCount = Number(btn.getAttribute('data-count'));
+            render();
+          });
+        });
+
+        document.getElementById('btn-start-quiz').addEventListener('click', () => {
+          startQuiz(ui.homeTarget, ui.homeTag, ui.homeCount);
+        });
+      }
+
+      // ---------- QUIZ VIEW ----------
+      function renderQuiz() {
+        const s = state.quizSession;
+        if (!s || s.currentIndex >= s.queue.length) {
+          ui.tab = 'home';
+          render();
+          return;
+        }
+        const wordObj = getWordById(s.queue[s.currentIndex]);
+        if (!wordObj) {
+          nextQuizQuestion();
+          return;
+        }
+
+        const total = s.queue.length;
+        const currentNum = s.currentIndex + 1;
+        const pct = Math.round(((s.answered ? currentNum : s.currentIndex) / total) * 100);
+        const inRev = isInReview(wordObj.id);
+        const labels = ['A', 'B', 'C', 'D'];
+
+        let interactionHtml = '';
+
+        if (!s.revealed && !s.answered) {
+          interactionHtml = `
+            <div class="quiz-reveal-box">
+              <button type="button" class="btn-reveal-big" id="btn-reveal-choices">
+                <span>選択肢を表示</span>
+                <span class="btn-reveal-sub">頭の中で意味を思い浮かべてからタップ</span>
+              </button>
+              <button type="button" class="btn btn-danger-outline btn-block" id="btn-dont-know">
+                分からない（即不正解にして答えを見る）
+              </button>
+            </div>
+          `;
+        } else {
+          const choicesHtml = s.currentChoices.map((ch, idx) => {
+            let cls = 'choice-btn';
+            if (s.answered) {
+              if (ch.isCorrect) cls += ' correct';
+              else if (s.selectedIdx === idx) cls += ' wrong';
+              else cls += ' dimmed';
+            }
+            return `
+              <button type="button" class="${cls}" data-choice-idx="${idx}" ${s.answered ? 'disabled' : ''}>
+                <span class="choice-idx">${labels[idx] || idx + 1}</span>
+                <span>${escapeHtml(ch.meaning)}</span>
+              </button>
+            `;
+          }).join('');
+
+          interactionHtml = `
+            <div class="choices-list">${choicesHtml}</div>
+            ${!s.answered ? `
+              <button type="button" class="btn btn-danger-outline btn-block" id="btn-dont-know" style="margin-top:2px;">
+                分からない（即不正解にして答えを見る）
+              </button>
+            ` : ''}
+          `;
+        }
+
+        const feedbackHtml = s.answered ? `
+          <div class="feedback-card ${s.isCorrect ? 'is-correct' : 'is-wrong'}">
+            <div class="feedback-header">
+              <div class="feedback-status">
+                ${s.isCorrect ? '✓ 正解！' : (s.choseDontKnow ? '✕ 分からない（復習リストに追加済）' : '✕ 不正解（復習リストに追加済）')}
+              </div>
+              ${wordObj.tag ? `<span class="badge badge-tag">${escapeHtml(wordObj.tag)}</span>` : ''}
+            </div>
+            <div class="feedback-meaning">${escapeHtml(wordObj.meaning)}</div>
+            ${wordObj.note ? `<div class="feedback-note">${escapeHtml(wordObj.note)}</div>` : ''}
+            <button type="button" class="btn btn-sm btn-amber ${inRev ? 'active' : ''}" id="btn-quiz-toggle-review" style="align-self:flex-start;">
+              ${inRev ? ICON_STAR_FILLED + ' 復習リスト登録済（タップで解除）' : ICON_STAR_OUTLINE + ' 復習リストに入れる'}
+            </button>
+          </div>
+          <button type="button" class="btn btn-primary btn-block" id="btn-next-question" style="min-height:54px; font-size:16px;">
+            ${currentNum < total ? '次の問題へ →' : '結果を見る →'}
+          </button>
+        ` : '';
+
+        mainEl.innerHTML = `
+          <div class="quiz-topbar">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-pause-home">← 中断してホームへ</button>
+            <div style="font-size:13.5px; font-weight:800; color:var(--text-sub);">${currentNum} / ${total} 問</div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+
+          <div class="quiz-word-card">
+            <div class="quiz-word-meta">
+              ${state.prefs.showPosInQuiz && wordObj.pos ? `<span class="badge badge-pos">${escapeHtml(wordObj.pos)}</span>` : ''}
+              ${inRev ? `<span class="badge badge-star">★ 復習</span>` : ''}
+            </div>
+            <div class="quiz-word-text">${escapeHtml(wordObj.word)}</div>
+            <div style="display:flex; justify-content:center;">
+              <button type="button" class="audio-btn" id="btn-quiz-audio" aria-label="発音を再生">
+                ${ICON_AUDIO}
+              </button>
+            </div>
+          </div>
+
+          ${interactionHtml}
+          ${feedbackHtml}
+        `;
+
+        document.getElementById('btn-pause-home').addEventListener('click', () => {
+          saveState();
+          ui.tab = 'home';
+          showToast('途中経過を保存しました');
+          render();
+        });
+
+        const audioBtn = document.getElementById('btn-quiz-audio');
+        audioBtn.addEventListener('click', () => speakWord(wordObj.word, audioBtn));
+
+        const revealBtn = document.getElementById('btn-reveal-choices');
+        if (revealBtn) {
+          revealBtn.addEventListener('click', () => {
+            s.revealed = true;
+            saveState();
+            render();
+          });
+        }
+
+        const dkBtn = document.getElementById('btn-dont-know');
+        if (dkBtn) {
+          dkBtn.addEventListener('click', () => {
+            recordAnswer(wordObj.id, false, true, null);
+          });
+        }
+
+        document.querySelectorAll('[data-choice-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-choice-idx'));
+            const choice = s.currentChoices[idx];
+            if (!choice) return;
+            recordAnswer(wordObj.id, Boolean(choice.isCorrect), false, idx);
+          });
+        });
+
+        const toggleRevBtn = document.getElementById('btn-quiz-toggle-review');
+        if (toggleRevBtn) {
+          toggleRevBtn.addEventListener('click', () => {
+            const added = toggleReview(wordObj.id);
+            showToast(added ? '復習リストに追加しました' : '復習リストから外しました');
+            render();
+          });
+        }
+
+        const nextBtn = document.getElementById('btn-next-question');
+        if (nextBtn) {
+          nextBtn.addEventListener('click', nextQuizQuestion);
+        }
+      }
+
+      // ---------- QUIZ RESULT VIEW ----------
+      function renderQuizResult() {
+        const res = ui.lastResult;
+        if (!res || !Array.isArray(res.results) || res.results.length === 0) {
+          ui.tab = 'home';
+          render();
+          return;
+        }
+        const total = res.results.length;
+        const correctCount = res.results.filter(r => r.isCorrect).length;
+        const rate = Math.round((correctCount / total) * 100);
+        const wrongIds = res.results.filter(r => !r.isCorrect).map(r => r.wordId);
+        const wrongWords = wrongIds.map(id => getWordById(id)).filter(Boolean);
+
+        mainEl.innerHTML = `
+          <div class="card result-hero">
+            <div class="badge badge-tag" style="margin-bottom:8px;">${escapeHtml(res.targetLabel)}</div>
+            <div class="result-score">${correctCount} / ${total}</div>
+            <div class="result-sub">正答率 ${rate}%${wrongWords.length > 0 ? ` ・ 不正解 ${wrongWords.length}語を復習リストに追加済` : ' ・ 全問正解！'}</div>
+          </div>
+
+          <div class="row-flex" style="flex-direction:column;">
+            ${wrongWords.length > 0 ? `
+              <button type="button" class="btn btn-primary btn-block" id="btn-retry-wrong">間違えた ${wrongWords.length}語だけすぐ解き直す</button>
+            ` : ''}
+            <button type="button" class="btn btn-outline btn-block" id="btn-result-home">ホームに戻る</button>
+          </div>
+
+          ${wrongWords.length > 0 ? `
+            <div>
+              <div class="section-label"><span>間違えた単語（${wrongWords.length}語）</span></div>
+              <div class="word-list">
+                ${wrongWords.map(w => `
+                  <div class="word-row">
+                    <div class="word-row-main">
+                      <div class="word-row-head">
+                        <span class="word-row-en">${escapeHtml(w.word)}</span>
+                        ${w.pos ? `<span class="badge badge-pos">${escapeHtml(w.pos)}</span>` : ''}
+                      </div>
+                      <div class="word-row-ja">${escapeHtml(w.meaning)}</div>
+                      ${w.note ? `<div class="word-row-note">${escapeHtml(w.note)}</div>` : ''}
+                    </div>
+                    <div class="word-row-actions">
+                      <button type="button" class="audio-btn audio-btn-sm" data-speak="${escapeHtml(w.word)}" aria-label="発音">${ICON_AUDIO}</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        `;
+
+        const retryBtn = document.getElementById('btn-retry-wrong');
+        if (retryBtn) {
+          retryBtn.addEventListener('click', () => startQuiz('review', '', wrongIds.length, wrongIds));
+        }
+        document.getElementById('btn-result-home').addEventListener('click', () => {
+          ui.tab = 'home';
+          render();
+        });
+        mainEl.querySelectorAll('[data-speak]').forEach(btn => {
+          btn.addEventListener('click', () => speakWord(btn.getAttribute('data-speak'), btn));
+        });
+      }
+
+      // ---------- FLASHCARD VIEW ----------
+      function renderFlashcard() {
+        const tags = getAllTags();
+        if (ui.fcDeck.length === 0) {
+          rebuildFlashcardDeck(true);
+        } else {
+          // Filter out any deleted words
+          ui.fcDeck = ui.fcDeck.filter(id => Boolean(getWordById(id)));
+          if (ui.fcIndex >= ui.fcDeck.length) ui.fcIndex = 0;
+        }
+
+        const currentWord = ui.fcDeck.length > 0 ? getWordById(ui.fcDeck[ui.fcIndex]) : null;
+        const inRev = currentWord ? isInReview(currentWord.id) : false;
+
+        mainEl.innerHTML = `
+          <div class="card fc-controls-card">
+            <div class="seg-tabs">
+              <button type="button" class="seg-tab ${ui.fcTarget === 'all' ? 'active' : ''}" data-fc-target="all">全単語</button>
+              <button type="button" class="seg-tab ${ui.fcTarget === 'tag' ? 'active' : ''}" data-fc-target="tag" ${tags.length === 0 ? 'disabled' : ''}>タグ別</button>
+              <button type="button" class="seg-tab ${ui.fcTarget === 'review' ? 'active' : ''}" data-fc-target="review">復習のみ</button>
+            </div>
+            <div class="fc-filter-row">
+              ${ui.fcTarget === 'tag' && tags.length > 0 ? `
+                <select id="fc-tag-select" class="select flex-1" style="padding:8px 10px; font-size:13.5px;">
+                  ${tags.some(t => t.startsWith('Stage1')) && tags.some(t => t.startsWith('Stage2')) ? `<option value="__STAGE1_2__" ${ui.fcTag === '__STAGE1_2__' ? 'selected' : ''}>Stage1-2 全体 (1-1200)</option>` : ''}
+                  ${tags.map(t => `<option value="${escapeHtml(t)}" ${ui.fcTag === t ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}
+                </select>
+              ` : '<div class="flex-1" style="font-size:13px; font-weight:700; color:var(--text-muted);">' + (ui.fcDeck.length > 0 ? `${ui.fcIndex + 1} / ${ui.fcDeck.length} 枚目` : '0 枚') + '</div>'}
+              <button type="button" class="toggle-pill ${ui.fcShuffle ? 'on' : ''}" id="btn-fc-shuffle">シャッフル: ${ui.fcShuffle ? 'ON' : 'OFF'}</button>
+            </div>
+          </div>
+
+          ${currentWord ? `
+            <div class="fc-stage" id="fc-stage">
+              <div class="fc-card" id="fc-card">
+                <div class="fc-card-top">
+                  <div class="row-flex">
+                    ${currentWord.pos ? `<span class="badge badge-pos">${escapeHtml(currentWord.pos)}</span>` : ''}
+                    ${currentWord.tag ? `<span class="badge badge-tag">${escapeHtml(currentWord.tag)}</span>` : ''}
+                  </div>
+                  <div class="row-flex">
+                    <button type="button" class="audio-btn audio-btn-sm" id="btn-fc-audio" aria-label="発音を再生">${ICON_AUDIO}</button>
+                    <button type="button" class="icon-btn ${inRev ? 'star-on' : ''}" id="btn-fc-star" aria-label="復習リスト切替">
+                      ${inRev ? ICON_STAR_FILLED : ICON_STAR_OUTLINE}
+                    </button>
+                  </div>
+                </div>
+
+                <div class="fc-card-center">
+                  <div class="fc-word">${escapeHtml(currentWord.word)}</div>
+                  ${ui.fcFlipped ? `
+                    <div class="fc-answer-area">
+                      <div class="fc-meaning">${escapeHtml(currentWord.meaning)}</div>
+                      ${currentWord.note ? `<div class="fc-note">${escapeHtml(currentWord.note)}</div>` : ''}
+                    </div>
+                  ` : ''}
+                </div>
+
+                <div class="fc-tap-hint">
+                  ${ui.fcFlipped ? 'タップで表面に戻す ・ 左右スワイプで切替' : 'カードをタップして意味を表示 ・ 左右スワイプで切替'}
+                </div>
+              </div>
+            </div>
+
+            <div class="fc-nav-row">
+              <button type="button" class="btn btn-outline" id="btn-fc-prev">← 前へ</button>
+              <button type="button" class="btn btn-soft" id="btn-fc-flip">${ui.fcFlipped ? '隠す' : '意味を見る'}</button>
+              <button type="button" class="btn btn-primary" id="btn-fc-next">次へ →</button>
+            </div>
+          ` : `
+            <div class="empty-state">
+              <div class="empty-state-title">表示できるカードがありません</div>
+              <p class="helper-text" style="margin:0;">別の対象を選ぶか、復習リストに単語を追加してください。</p>
+            </div>
+          `}
+        `;
+
+        document.querySelectorAll('[data-fc-target]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ui.fcTarget = btn.getAttribute('data-fc-target');
+            rebuildFlashcardDeck(true);
+            render();
+          });
+        });
+
+        const fcTagSel = document.getElementById('fc-tag-select');
+        if (fcTagSel) {
+          fcTagSel.addEventListener('change', (e) => {
+            ui.fcTag = e.target.value;
+            rebuildFlashcardDeck(true);
+            render();
+          });
+        }
+
+        document.getElementById('btn-fc-shuffle').addEventListener('click', () => {
+          ui.fcShuffle = !ui.fcShuffle;
+          rebuildFlashcardDeck(true);
+          render();
+        });
+
+        if (currentWord) {
+          const fcCard = document.getElementById('fc-card');
+          const fcAudio = document.getElementById('btn-fc-audio');
+          const fcStar = document.getElementById('btn-fc-star');
+
+          fcAudio.addEventListener('click', (e) => {
+            e.stopPropagation();
+            speakWord(currentWord.word, fcAudio);
+          });
+
+          fcStar.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const added = toggleReview(currentWord.id);
+            showToast(added ? '復習リストに登録しました' : '復習リストから外しました');
+            render();
+          });
+
+          // Touch Swipe Handling
+          let touchStartX = 0;
+          let touchStartY = 0;
+          let deltaX = 0;
+          let swiping = false;
+
+          fcCard.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            deltaX = 0;
+            swiping = false;
+            fcCard.style.transition = 'none';
+          }, { passive: true });
+
+          fcCard.addEventListener('touchmove', (e) => {
+            if (e.touches.length !== 1) return;
+            const dx = e.touches[0].clientX - touchStartX;
+            const dy = e.touches[0].clientY - touchStartY;
+            if (!swiping && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
+              swiping = true;
+            }
+            if (swiping) {
+              deltaX = dx;
+              const rot = Math.max(-6, Math.min(6, dx * 0.03));
+              fcCard.style.transform = `translateX(${dx * 0.45}px) rotate(${rot}deg)`;
+            }
+          }, { passive: true });
+
+          fcCard.addEventListener('touchend', () => {
+            fcCard.style.transition = 'transform 0.16s ease';
+            fcCard.style.transform = '';
+            if (swiping && Math.abs(deltaX) > 52) {
+              if (deltaX < 0) fcStep(1);
+              else fcStep(-1);
+            }
+            setTimeout(() => { swiping = false; deltaX = 0; }, 30);
+          });
+
+          fcCard.addEventListener('click', () => {
+            if (swiping) return;
+            ui.fcFlipped = !ui.fcFlipped;
+            render();
+          });
+
+          document.getElementById('btn-fc-prev').addEventListener('click', () => fcStep(-1));
+          document.getElementById('btn-fc-next').addEventListener('click', () => fcStep(1));
+          document.getElementById('btn-fc-flip').addEventListener('click', () => {
+            ui.fcFlipped = !ui.fcFlipped;
+            render();
+          });
+        }
+      }
+
+      // ---------- REVIEW VIEW (List + Gemini Copy + Manual Add from All Words) ----------
+      function renderReview() {
+        const reviewWords = getReviewWords();
+        const tags = getAllTags();
+
+        const sortedReview = reviewWords.slice().sort((a, b) => {
+          if (ui.reviewSort === 'wrongDesc') {
+            const diff = getWrongCount(b.id) - getWrongCount(a.id);
+            if (diff !== 0) return diff;
+          } else if (ui.reviewSort === 'addedDesc') {
+            return ((state.reviewMap[b.id] && state.reviewMap[b.id].addedAt) || 0) - ((state.reviewMap[a.id] && state.reviewMap[a.id].addedAt) || 0);
+          }
+          return a.word.localeCompare(b.word);
+        });
+
+        const geminiPreviewText = ui.showGeminiPreview ? buildGeminiPrompt(ui.geminiCopyMode) : '';
+
+        let bodyHtml = '';
+        if (ui.reviewSubTab === 'list') {
+          bodyHtml = `
+            <div class="gemini-card">
+              <div class="gemini-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+                <span>Gemini記述テスト連携</span>
+              </div>
+              <div class="gemini-desc">復習リストの単語で「英→日」記述テストを始められるプロンプトをそのままコピーします。</div>
+              <div class="row-flex">
+                <select id="gemini-mode-select" class="select flex-1" style="padding:9px 10px; font-size:13.5px;">
+                  <option value="all" ${ui.geminiCopyMode === 'all' ? 'selected' : ''}>全件コピー（${reviewWords.length}語）</option>
+                  <option value="random20" ${ui.geminiCopyMode === 'random20' ? 'selected' : ''}>ランダム20語だけコピー</option>
+                  <option value="random10" ${ui.geminiCopyMode === 'random10' ? 'selected' : ''}>ランダム10語だけコピー</option>
+                  <option value="topWrong20" ${ui.geminiCopyMode === 'topWrong20' ? 'selected' : ''}>間違いが多い順 20語コピー</option>
+                </select>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-gemini-preview" ${reviewWords.length === 0 ? 'disabled' : ''}>
+                  ${ui.showGeminiPreview ? '閉じる' : '確認'}
+                </button>
+              </div>
+              <button type="button" class="btn btn-primary btn-block" id="btn-copy-gemini" ${reviewWords.length === 0 ? 'disabled' : ''}>
+                Gemini記述テスト用にコピー
+              </button>
+              ${ui.showGeminiPreview && geminiPreviewText ? `<div class="gemini-preview">${escapeHtml(geminiPreviewText)}</div>` : ''}
+            </div>
+
+            <div class="row-flex" style="justify-content:space-between; margin-top:2px;">
+              <select id="review-sort-select" class="select" style="width:auto; padding:7px 10px; font-size:13px;">
+                <option value="wrongDesc" ${ui.reviewSort === 'wrongDesc' ? 'selected' : ''}>間違い回数が多い順</option>
+                <option value="addedDesc" ${ui.reviewSort === 'addedDesc' ? 'selected' : ''}>登録が新しい順</option>
+                <option value="alpha" ${ui.reviewSort === 'alpha' ? 'selected' : ''}>アルファベット順</option>
+              </select>
+              ${reviewWords.length > 0 ? `<button type="button" class="btn btn-danger-outline btn-sm" id="btn-clear-review">一括クリア</button>` : ''}
+            </div>
+
+            ${sortedReview.length > 0 ? `
+              <div class="word-list">
+                ${sortedReview.map(w => {
+                  const wc = getWrongCount(w.id);
+                  return `
+                    <div class="word-row">
+                      <div class="word-row-main">
+                        <div class="word-row-head">
+                          <span class="word-row-en">${escapeHtml(w.word)}</span>
+                          ${w.pos ? `<span class="badge badge-pos">${escapeHtml(w.pos)}</span>` : ''}
+                          <span class="badge badge-wrong">ミス ${wc}回</span>
+                        </div>
+                        <div class="word-row-ja">${escapeHtml(w.meaning)}</div>
+                        ${w.note ? `<div class="word-row-note">${escapeHtml(w.note)}</div>` : ''}
+                      </div>
+                      <div class="word-row-actions">
+                        <button type="button" class="audio-btn audio-btn-sm" data-speak="${escapeHtml(w.word)}" aria-label="発音">${ICON_AUDIO}</button>
+                        <button type="button" class="icon-btn danger" data-remove-review="${w.id}" aria-label="復習リストから外す">${ICON_TRASH}</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : `
+              <div class="empty-state">
+                <div class="empty-state-title">復習リストは空です</div>
+                <p class="helper-text" style="margin:0;">クイズで間違えた単語が自動で入るほか、上の「全単語から追加・解除」タブからも手動で選べます。</p>
+              </div>
+            `}
+          `;
+        } else {
+          // Manual browse & check from all words
+          const q = ui.reviewBrowseQuery.trim().toLowerCase();
+          const filtered = state.words.filter(w => {
+            const matchTag = !ui.reviewBrowseTag || (w.tag || '').trim() === ui.reviewBrowseTag;
+            const matchQ = !q || w.word.toLowerCase().includes(q) || w.meaning.toLowerCase().includes(q) || (w.tag || '').toLowerCase().includes(q);
+            return matchTag && matchQ;
+          });
+
+          bodyHtml = `
+            <div class="card" style="padding:12px;">
+              <div class="row-flex">
+                <input type="search" id="review-browse-search" class="input flex-1" placeholder="英単語・意味で検索..." value="${escapeHtml(ui.reviewBrowseQuery)}" />
+                <select id="review-browse-tag" class="select" style="width:118px; padding:10px 8px; font-size:13px;">
+                  <option value="">全タグ</option>
+                  ${tags.map(t => `<option value="${escapeHtml(t)}" ${ui.reviewBrowseTag === t ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="helper-text" style="margin-top:8px;">★ボタンをタップして復習リストへ手動追加・解除できます（現在 ${reviewWords.length}語登録中）。</div>
+            </div>
+
+            <div class="helper-text">該当: ${filtered.length}語（先頭 ${Math.min(ui.reviewBrowseLimit, filtered.length)}語を表示中）</div>
+            <div class="word-list">
+              ${filtered.length > 0 ? filtered.slice(0, ui.reviewBrowseLimit).map(w => {
+                const inRev = isInReview(w.id);
+                return `
+                  <div class="word-row" style="${inRev ? 'border-color:var(--amber-border); background:#fffdf5;' : ''}">
+                    <div class="word-row-main">
+                      <div class="word-row-head">
+                        <span class="word-row-en">${escapeHtml(w.word)}</span>
+                        ${w.pos ? `<span class="badge badge-pos">${escapeHtml(w.pos)}</span>` : ''}
+                        ${w.tag ? `<span class="badge badge-tag">${escapeHtml(w.tag)}</span>` : ''}
+                      </div>
+                      <div class="word-row-ja">${escapeHtml(w.meaning)}</div>
+                    </div>
+                    <div class="word-row-actions">
+                      <button type="button" class="audio-btn audio-btn-sm" data-speak="${escapeHtml(w.word)}" aria-label="発音">${ICON_AUDIO}</button>
+                      <button type="button" class="icon-btn ${inRev ? 'star-on' : ''}" data-toggle-review="${w.id}" aria-label="復習登録トグル">
+                        ${inRev ? ICON_STAR_FILLED : ICON_STAR_OUTLINE}
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('') : `<div class="empty-state"><div class="empty-state-title">該当する単語がありません</div></div>`}
+            </div>
+            ${filtered.length > ui.reviewBrowseLimit ? `<button type="button" class="btn btn-outline btn-block" id="btn-rev-load-more">さらに50件を表示（残り ${filtered.length - ui.reviewBrowseLimit}語）</button>` : ''}
+          `;
+        }
+
+        mainEl.innerHTML = `
+          <div class="seg-tabs">
+            <button type="button" class="seg-tab ${ui.reviewSubTab === 'list' ? 'active' : ''}" data-rev-tab="list">復習リスト（${reviewWords.length}）</button>
+            <button type="button" class="seg-tab ${ui.reviewSubTab === 'browse' ? 'active' : ''}" data-rev-tab="browse">全単語から追加・解除</button>
+          </div>
+          ${bodyHtml}
+        `;
+
+        document.querySelectorAll('[data-rev-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ui.reviewSubTab = btn.getAttribute('data-rev-tab');
+            render();
+          });
+        });
+
+        mainEl.querySelectorAll('[data-speak]').forEach(btn => {
+          btn.addEventListener('click', () => speakWord(btn.getAttribute('data-speak'), btn));
+        });
+
+        if (ui.reviewSubTab === 'list') {
+          const modeSel = document.getElementById('gemini-mode-select');
+          modeSel.addEventListener('change', (e) => {
+            ui.geminiCopyMode = e.target.value;
+            if (ui.showGeminiPreview) render();
+          });
+
+          document.getElementById('btn-gemini-preview').addEventListener('click', () => {
+            ui.showGeminiPreview = !ui.showGeminiPreview;
+            render();
+          });
+
+          document.getElementById('btn-copy-gemini').addEventListener('click', () => {
+            const promptText = buildGeminiPrompt(ui.geminiCopyMode);
+            if (!promptText) return;
+            copyToClipboard(promptText, 'Gemini記述テスト用プロンプトをコピーしました！');
+          });
+
+          document.getElementById('review-sort-select').addEventListener('change', (e) => {
+            ui.reviewSort = e.target.value;
+            render();
+          });
+
+          const clearBtn = document.getElementById('btn-clear-review');
+          if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+              openConfirmModal({
+                title: '復習リストをすべてクリアしますか？',
+                message: `登録中の ${reviewWords.length}語を復習リストから解除します（単語帳データ自体は消えません）。`,
+                confirmLabel: '一括クリア',
+                danger: true,
+                onConfirm: () => {
+                  state.reviewMap = {};
+                  saveState();
+                  showToast('復習リストをクリアしました');
+                  render();
+                }
+              });
+            });
+          }
+
+          mainEl.querySelectorAll('[data-remove-review]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = btn.getAttribute('data-remove-review');
+              removeFromReview(id);
+              saveState();
+              showToast('復習リストから外しました');
+              render();
+            });
+          });
+        } else {
+          const searchInput = document.getElementById('review-browse-search');
+          searchInput.addEventListener('input', (e) => {
+            ui.reviewBrowseQuery = e.target.value;
+            render();
+            const el = document.getElementById('review-browse-search');
+            if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+          });
+
+          document.getElementById('review-browse-tag').addEventListener('change', (e) => {
+            ui.reviewBrowseTag = e.target.value;
+            ui.reviewBrowseLimit = 50;
+            render();
+          });
+          const revMoreBtn = document.getElementById('btn-rev-load-more');
+          if (revMoreBtn) {
+            revMoreBtn.addEventListener('click', () => {
+              ui.reviewBrowseLimit += 50;
+              render();
+            });
+          }
+
+          mainEl.querySelectorAll('[data-toggle-review]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = btn.getAttribute('data-toggle-review');
+              toggleReview(id);
+              render();
+            });
+          });
+        }
+      }
+
+      // ---------- MANAGE VIEW (CRUD + Bulk Paste + Backup) ----------
+      function openWordFormModal(wordObj) {
+        const isEdit = Boolean(wordObj);
+        const w = wordObj || { word: '', meaning: '', pos: '動', tag: '', note: '' };
+
+        openModal(`
+          <h3 class="modal-title">${isEdit ? '単語を編集' : '新しい単語を追加'}</h3>
+          <form id="word-modal-form">
+            <div class="form-group">
+              <label class="form-label" for="wf-word">英単語 *</label>
+              <input id="wf-word" class="input" required placeholder="例: implement" value="${escapeHtml(w.word)}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="wf-meaning">日本語の意味 *</label>
+              <input id="wf-meaning" class="input" required placeholder="例: 〜を実施する、実行する" value="${escapeHtml(w.meaning)}" />
+            </div>
+            <div class="row-flex">
+              <div class="form-group flex-1">
+                <label class="form-label" for="wf-pos">品詞</label>
+                <input id="wf-pos" class="input" list="pos-suggestions" placeholder="動 / 名 / 形 / 副" value="${escapeHtml(w.pos || '')}" />
+                <datalist id="pos-suggestions">
+                  <option value="動"></option>
+                  <option value="名"></option>
+                  <option value="形"></option>
+                  <option value="副"></option>
+                  <option value="前"></option>
+                  <option value="接"></option>
+                  <option value="熟"></option>
+                </datalist>
+              </div>
+              <div class="form-group flex-1">
+                <label class="form-label" for="wf-tag">範囲・タグ</label>
+                <input id="wf-tag" class="input" placeholder="例: Stage2" value="${escapeHtml(w.tag || '')}" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="wf-note">補足メモ（多義語・フレーズ等）</label>
+              <textarea id="wf-note" class="textarea" style="min-height:74px; font-family:inherit; font-size:14px;" placeholder="例: implement a policy（政策を実施する）">${escapeHtml(w.note || '')}</textarea>
+            </div>
+            <div class="modal-actions">
+              <button type="button" class="btn btn-outline flex-1" data-modal-cancel>キャンセル</button>
+              <button type="submit" class="btn btn-primary flex-1">${isEdit ? '更新する' : '追加する'}</button>
+            </div>
+          </form>
+        `, (panel) => {
+          panel.querySelector('[data-modal-cancel]').addEventListener('click', closeModal);
+          panel.querySelector('#word-modal-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const word = panel.querySelector('#wf-word').value.trim();
+            const meaning = panel.querySelector('#wf-meaning').value.trim();
+            const pos = panel.querySelector('#wf-pos').value.trim();
+            const tag = panel.querySelector('#wf-tag').value.trim();
+            const note = panel.querySelector('#wf-note').value.trim();
+            if (!word || !meaning) {
+              showToast('英単語と意味は必須です', 'error');
+              return;
+            }
+            if (isEdit) {
+              wordObj.word = word;
+              wordObj.meaning = meaning;
+              wordObj.pos = pos;
+              wordObj.tag = tag;
+              wordObj.note = note;
+              showToast('単語を更新しました', 'success');
+            } else {
+              state.words.unshift({
+                id: generateId(),
+                word,
+                meaning,
+                pos,
+                tag,
+                note
+              });
+              showToast('単語を追加しました', 'success');
+            }
+            saveState();
+            closeModal();
+            render();
+          });
+        });
+      }
+
+      function renderManage() {
+        const tags = getAllTags();
+        let bodyHtml = '';
+
+        if (ui.manageSubTab === 'list') {
+          const q = ui.manageQuery.trim().toLowerCase();
+          const filtered = state.words.filter(w => {
+            const matchTag = !ui.manageTag || (w.tag || '').trim() === ui.manageTag;
+            const matchQ = !q || w.word.toLowerCase().includes(q) || w.meaning.toLowerCase().includes(q) || (w.note || '').toLowerCase().includes(q);
+            return matchTag && matchQ;
+          });
+
+          bodyHtml = `
+            <button type="button" class="btn btn-primary btn-block" id="btn-add-word">＋ 新しい単語を1語追加</button>
+
+            <div class="row-flex">
+              <input type="search" id="manage-search" class="input flex-1" placeholder="単語・意味・メモを検索..." value="${escapeHtml(ui.manageQuery)}" />
+              <select id="manage-tag-filter" class="select" style="width:118px; padding:10px 8px; font-size:13px;">
+                <option value="">全タグ</option>
+                ${tags.map(t => `<option value="${escapeHtml(t)}" ${ui.manageTag === t ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="helper-text">該当: ${filtered.length} / 全 ${state.words.length}語（先頭 ${Math.min(ui.manageLimit, filtered.length)}語を表示中）</div>
+
+            <div class="word-list">
+              ${filtered.length > 0 ? filtered.slice(0, ui.manageLimit).map(w => `
+                <div class="word-row">
+                  <div class="word-row-main">
+                    <div class="word-row-head">
+                      <span class="word-row-en">${escapeHtml(w.word)}</span>
+                      ${w.pos ? `<span class="badge badge-pos">${escapeHtml(w.pos)}</span>` : ''}
+                      ${w.tag ? `<span class="badge badge-tag">${escapeHtml(w.tag)}</span>` : ''}
+                    </div>
+                    <div class="word-row-ja">${escapeHtml(w.meaning)}</div>
+                    ${w.note ? `<div class="word-row-note">${escapeHtml(w.note)}</div>` : ''}
+                  </div>
+                  <div class="word-row-actions">
+                    <button type="button" class="audio-btn audio-btn-sm" data-speak="${escapeHtml(w.word)}" aria-label="発音">${ICON_AUDIO}</button>
+                    <button type="button" class="icon-btn" data-edit-word="${w.id}" aria-label="編集">${ICON_EDIT}</button>
+                    <button type="button" class="icon-btn danger" data-delete-word="${w.id}" aria-label="削除">${ICON_TRASH}</button>
+                  </div>
+                </div>
+              `).join('') : `<div class="empty-state"><div class="empty-state-title">該当する単語がありません</div></div>`}
+            </div>
+            ${filtered.length > ui.manageLimit ? `<button type="button" class="btn btn-outline btn-block" id="btn-manage-load-more">さらに50件を表示（残り ${filtered.length - ui.manageLimit}語）</button>` : ''}
+          `;
+        } else if (ui.manageSubTab === 'bulk') {
+          const placeholder = ui.bulkFormat === 'csv'
+            ? 'compel, 〜に強制する, 動, Stage2, compel A to do\nscarce, 乏しい・不足した, 形, Stage3, scarce resources'
+            : '[\n  {\n    "word": "compel",\n    "meaning": "〜に強制する",\n    "pos": "動",\n    "tag": "Stage2",\n    "note": "compel A to do"\n  }\n]';
+
+          bodyHtml = `
+            <div class="card">
+              <div class="section-label"><span>貼り付け形式</span></div>
+              <div class="seg-tabs" style="margin-bottom:12px;">
+                <button type="button" class="seg-tab ${ui.bulkFormat === 'csv' ? 'active' : ''}" data-bulk-fmt="csv">行形式（カンマ / タブ）</button>
+                <button type="button" class="seg-tab ${ui.bulkFormat === 'json' ? 'active' : ''}" data-bulk-fmt="json">JSON形式</button>
+              </div>
+
+              <p class="helper-text" style="margin:0 0 10px;">
+                ${ui.bulkFormat === 'csv'
+                  ? '1行1語：<code>英単語, 意味, 品詞, 範囲タグ, 補足メモ</code>（品詞以降は省略可。スプレッドシートからのタブ区切りコピーにも対応）'
+                  : '単語オブジェクトのJSON配列を貼り付けて既存データに追記します。'}
+              </p>
+
+              <textarea id="bulk-textarea" class="textarea" placeholder="${escapeHtml(placeholder)}">${escapeHtml(ui.bulkText)}</textarea>
+
+              <div class="section-label" style="margin-top:14px;"><span>同じ英単語が既に存在する場合</span></div>
+              <div class="chip-grid" style="margin-bottom:14px;">
+                <button type="button" class="chip-btn ${ui.bulkDuplicate === 'skip' ? 'selected' : ''}" data-bulk-dup="skip">スキップ（既存維持）</button>
+                <button type="button" class="chip-btn ${ui.bulkDuplicate === 'overwrite' ? 'selected' : ''}" data-bulk-dup="overwrite">上書き更新する</button>
+              </div>
+
+              <button type="button" class="btn btn-primary btn-block" id="btn-run-bulk">一括追加を実行する</button>
+            </div>
+          `;
+        } else {
+          // Backup Tab
+          bodyHtml = `
+            <div class="card">
+              <div class="section-label"><span>全データのバックアップ（エクスポート）</span></div>
+              <p class="helper-text" style="margin:0 0 12px;">単語帳・復習リスト・学習履歴・クイズ途中経過をまとめてJSON形式で保存します。</p>
+              <div class="row-flex">
+                <button type="button" class="btn btn-primary flex-1" id="btn-export-file">JSONダウンロード</button>
+                <button type="button" class="btn btn-outline" id="btn-export-copy">コピー</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="section-label"><span>バックアップから復元（インポート）</span></div>
+              <p class="helper-text" style="margin:0 0 12px;">エクスポートしたJSONファイルを選択すると、全データを復元します（現在のデータは上書きされます）。</p>
+              <input type="file" id="import-file-input" accept=".json,application/json" class="hidden" />
+              <button type="button" class="btn btn-soft btn-block" id="btn-import-file">JSONファイルを選択して復元</button>
+            </div>
+
+            <div class="card" style="border-color:var(--danger-border);">
+              <div class="section-label"><span style="color:var(--danger);">データの初期化</span></div>
+              <p class="helper-text" style="margin:0 0 12px;">初期データ（全2,027語）の状態にリセットします（復習リスト・学習履歴も初期化されます）。</p>
+              <button type="button" class="btn btn-danger-outline btn-block" id="btn-reset-sample">初期サンプルデータに戻す</button>
+            </div>
+          `;
+        }
+
+        mainEl.innerHTML = `
+          <div class="seg-tabs">
+            <button type="button" class="seg-tab ${ui.manageSubTab === 'list' ? 'active' : ''}" data-m-tab="list">一覧・編集</button>
+            <button type="button" class="seg-tab ${ui.manageSubTab === 'bulk' ? 'active' : ''}" data-m-tab="bulk">一括追加</button>
+            <button type="button" class="seg-tab ${ui.manageSubTab === 'backup' ? 'active' : ''}" data-m-tab="backup">バックアップ</button>
+          </div>
+          ${bodyHtml}
+        `;
+
+        document.querySelectorAll('[data-m-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ui.manageSubTab = btn.getAttribute('data-m-tab');
+            render();
+          });
+        });
+
+        if (ui.manageSubTab === 'list') {
+          document.getElementById('btn-add-word').addEventListener('click', () => openWordFormModal(null));
+
+          const searchEl = document.getElementById('manage-search');
+          searchEl.addEventListener('input', (e) => {
+            ui.manageQuery = e.target.value;
+            render();
+            const nextEl = document.getElementById('manage-search');
+            if (nextEl) { nextEl.focus(); nextEl.setSelectionRange(nextEl.value.length, nextEl.value.length); }
+          });
+
+          document.getElementById('manage-tag-filter').addEventListener('change', (e) => {
+            ui.manageTag = e.target.value;
+            ui.manageLimit = 50;
+            render();
+          });
+          const manageMoreBtn = document.getElementById('btn-manage-load-more');
+          if (manageMoreBtn) {
+            manageMoreBtn.addEventListener('click', () => {
+              ui.manageLimit += 50;
+              render();
+            });
+          }
+
+          mainEl.querySelectorAll('[data-speak]').forEach(btn => {
+            btn.addEventListener('click', () => speakWord(btn.getAttribute('data-speak'), btn));
+          });
+
+          mainEl.querySelectorAll('[data-edit-word]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const w = getWordById(btn.getAttribute('data-edit-word'));
+              if (w) openWordFormModal(w);
+            });
+          });
+
+          mainEl.querySelectorAll('[data-delete-word]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = btn.getAttribute('data-delete-word');
+              const w = getWordById(id);
+              if (!w) return;
+              openConfirmModal({
+                title: `「${w.word}」を削除しますか？`,
+                message: '単語帳および復習リストから完全に削除されます。',
+                confirmLabel: '削除する',
+                danger: true,
+                onConfirm: () => {
+                  state.words = state.words.filter(item => item.id !== id);
+                  delete state.reviewMap[id];
+                  delete state.stats[id];
+                  saveState();
+                  showToast(`「${w.word}」を削除しました`);
+                  render();
+                }
+              });
+            });
+          });
+        } else if (ui.manageSubTab === 'bulk') {
+          const ta = document.getElementById('bulk-textarea');
+          ta.addEventListener('input', (e) => { ui.bulkText = e.target.value; });
+
+          document.querySelectorAll('[data-bulk-fmt]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              ui.bulkFormat = btn.getAttribute('data-bulk-fmt');
+              render();
+            });
+          });
+
+          document.querySelectorAll('[data-bulk-dup]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              ui.bulkDuplicate = btn.getAttribute('data-bulk-dup');
+              render();
+            });
+          });
+
+          document.getElementById('btn-run-bulk').addEventListener('click', () => {
+            const { items, error } = parseBulkInput(ui.bulkText, ui.bulkFormat);
+            if (error) {
+              showToast(error, 'error');
+              return;
+            }
+            const res = executeBulkImport(items, ui.bulkDuplicate);
+            ui.bulkText = '';
+            showToast(`追加 ${res.added}語 / 上書き ${res.updated}語 / スキップ ${res.skipped}語`, 'success');
+            ui.manageSubTab = 'list';
+            render();
+          });
+        } else {
+          const getExportJson = () => JSON.stringify({
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            words: state.words,
+            reviewMap: state.reviewMap,
+            stats: state.stats,
+            quizSession: state.quizSession,
+            prefs: state.prefs
+          }, null, 2);
+
+          document.getElementById('btn-export-file').addEventListener('click', () => {
+            try {
+              const blob = new Blob([getExportJson()], { type: 'application/json' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              const dateStr = new Date().toISOString().slice(0, 10);
+              a.href = url;
+              a.download = `vocab_backup_${dateStr}.json`;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+              showToast('バックアップJSONをダウンロードしました', 'success');
+            } catch (e) {
+              showToast('ダウンロードに失敗しました。コピーをお試しください。', 'error');
+            }
+          });
+
+          document.getElementById('btn-export-copy').addEventListener('click', () => {
+            copyToClipboard(getExportJson(), '全データのJSONをコピーしました');
+          });
+
+          const fileInput = document.getElementById('import-file-input');
+          document.getElementById('btn-import-file').addEventListener('click', () => fileInput.click());
+          fileInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const parsed = JSON.parse(String(reader.result || ''));
+                if (!parsed || !Array.isArray(parsed.words)) {
+                  showToast('無効なバックアップファイルです', 'error');
+                  return;
+                }
+                openConfirmModal({
+                  title: 'バックアップを復元しますか？',
+                  message: `ファイル内の ${parsed.words.length}語と復習・履歴データで現在のデータを上書き復元します。`,
+                  confirmLabel: '復元する',
+                  danger: false,
+                  onConfirm: () => {
+                    state = {
+                      version: 1,
+                      words: parsed.words,
+                      reviewMap: parsed.reviewMap && typeof parsed.reviewMap === 'object' ? parsed.reviewMap : {},
+                      stats: parsed.stats && typeof parsed.stats === 'object' ? parsed.stats : {},
+                      quizSession: parsed.quizSession || null,
+                      prefs: parsed.prefs && typeof parsed.prefs === 'object' ? parsed.prefs : { showPosInQuiz: true }
+                    };
+                    saveState();
+                    showToast(`${state.words.length}語のデータを復元しました`, 'success');
+                    ui.tab = 'home';
+                    render();
+                  }
+                });
+              } catch (err) {
+                showToast('JSONの読み込みに失敗しました', 'error');
+              }
+              fileInput.value = '';
+            };
+            reader.readAsText(file);
+          });
+
+          document.getElementById('btn-reset-sample').addEventListener('click', () => {
+            openConfirmModal({
+              title: '初期サンプルデータに戻しますか？',
+              message: '追加した単語・復習リスト・学習履歴はすべて消去され、初期2,027語の状態に戻ります。',
+              confirmLabel: '初期化する',
+              danger: true,
+              onConfirm: () => {
+                state = createDefaultState();
+                saveState();
+                showToast('初期データ（2,027語）に戻しました');
+                ui.tab = 'home';
+                render();
+              }
+            });
+          });
+        }
+      }
+
+      // ==========================================
+      // 9. Global Navigation & Keyboard Shortcuts
+      // ==========================================
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextTab = btn.getAttribute('data-tab');
+          ui.tab = nextTab;
+          if (nextTab === 'flashcard') {
+            rebuildFlashcardDeck(false);
+          }
+          render();
+        });
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (modalBackdrop && !modalBackdrop.classList.contains('hidden')) {
+          if (e.key === 'Escape') closeModal();
+          return;
+        }
+        if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+
+        if (ui.tab === 'flashcard') {
+          if (e.key === 'ArrowRight') fcStep(1);
+          else if (e.key === 'ArrowLeft') fcStep(-1);
+          else if (e.key === ' ' || e.key === 'Enter') {
+            e.preventDefault();
+            ui.fcFlipped = !ui.fcFlipped;
+            render();
+          }
+        }
+      });
+
+      // Initial render
+      render();
+    })();
+  </script>
+</body>
+</html>
